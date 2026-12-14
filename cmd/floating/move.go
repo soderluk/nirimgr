@@ -70,20 +70,23 @@ var moveCmd = &cobra.Command{
 		screenWidth := float64(output.Logical.Width)
 		screenHeight := float64(output.Logical.Height)
 
-		var newX, newY float64
+		newX := 0.0
+		newY := 0.0
+		struts := 25.0
+		correction := 34.0
 		switch direction {
 		case "left":
-			newX = border
-			newY = y - 34
+			newX = border + correction + struts
+			newY = y - correction
 		case "right":
-			newX = (screenWidth - width - border)
-			newY = y - 34
+			newX = (screenWidth - width - border) - (correction + struts)
+			newY = y - correction
 		case "up":
 			newX = x
-			newY = border
+			newY = border + correction + struts
 		case "down":
 			newX = x
-			newY = (screenHeight - height - border) - 34
+			newY = (screenHeight - height - border) - 2*(correction+struts)
 		default:
 			return errors.New("invalid direction provided")
 		}

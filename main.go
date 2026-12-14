@@ -35,6 +35,8 @@
 package main
 
 import (
+	"log/slog"
+
 	"github.com/soderluk/nirimgr/cmd"
 	_ "github.com/soderluk/nirimgr/cmd/floating"   // Register floating window subcommands
 	_ "github.com/soderluk/nirimgr/cmd/scratchpad" // Register scratch subcommands
@@ -46,6 +48,14 @@ func main() {
 	if err := config.Configure("config.json"); err != nil {
 		panic(err)
 	}
-	common.SetupLogger()
+	f, err := common.SetupLogger()
+	if err != nil {
+		panic(err.Error())
+	}
+	defer func() {
+		if err := f.Close(); err != nil {
+			slog.Error("Could not close log file", "error", err.Error())
+		}
+	}()
 	cmd.Execute()
 }

@@ -322,6 +322,9 @@ func EvaluateCondition(condition string, model any) (bool, error) {
 // The key needs to be the event name, and it should return the correct event model, and set
 // its EName embedded struct. If you know of a better way to handle this, please let me know.
 var EventRegistry = map[string]func() Event{
+	"CastsChanged":                 func() Event { return &CastsChanged{EName: EName{Name: "CastsChanged"}} },
+	"CastStartedOrChanged":         func() Event { return &CastStartedOrChanged{EName: EName{Name: "CastStartedOrChanged"}} },
+	"CastStopped":                  func() Event { return &CastStopped{EName: EName{Name: "CastStopped"}} },
 	"ConfigLoaded":                 func() Event { return &ConfigLoaded{EName: EName{Name: "ConfigLoaded"}} },
 	"KeyboardLayoutSwitched":       func() Event { return &KeyboardLayoutSwitched{EName: EName{Name: "KeyboardLayoutSwitched"}} },
 	"KeyboardLayoutsChanged":       func() Event { return &KeyboardLayoutsChanged{EName: EName{Name: "KeyboardLayoutsChanged"}} },

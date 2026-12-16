@@ -34,6 +34,28 @@ func (e EName) GetPossibleKeys() models.PossibleKeys {
 	return models.PossibleKeys{}
 }
 
+// CastsChanged The screen casts have changed.
+type CastsChanged struct {
+	EName
+	// Casts contains the new screen cast information.
+	// This configuration completely replaces the previous configuration. I.e. if any casts are missing from here, then they were stopped.
+	Casts []models.Cast `json:"casts"`
+}
+
+// CastStartedOrChanged A screen cast started, or an existing cast changed.
+type CastStartedOrChanged struct {
+	EName
+	// Cast contains the cast that started or changed.
+	Cast models.Cast `json:"cast"`
+}
+
+// CastStopped A screen cast stopped.
+type CastStopped struct {
+	EName
+	// StreamID Stream ID of the stopped screen cast.
+	StreamID uint64 `json:"stream_id"`
+}
+
 // WorkspacesChanged when the workspace configuration has changed.
 type WorkspacesChanged struct {
 	EName

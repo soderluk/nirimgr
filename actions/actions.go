@@ -35,7 +35,7 @@ import (
 func HandleDynamicIDs(a Action, possibleKeys models.PossibleKeys) Action {
 	value := reflect.ValueOf(a)
 	// nolint:govet
-	if value.Kind() == reflect.Ptr {
+	if value.Kind() == reflect.Pointer {
 		value = value.Elem()
 	}
 
@@ -236,6 +236,7 @@ var ActionRegistry = map[string]func() Action{
 	"ShowHotkeyOverlay":           func() Action { return &ShowHotkeyOverlay{AName: AName{Name: "ShowHotkeyOverlay"}} },
 	"Spawn":                       func() Action { return &Spawn{AName: AName{Name: "Spawn"}} },
 	"SpawnSh":                     func() Action { return &SpawnSh{AName: AName{Name: "SpawnSh"}} },
+	"StopCast":                    func() Action { return &StopCast{AName: AName{Name: "StopCast"}} },
 	"SwapWindowLeft":              func() Action { return &SwapWindowLeft{AName: AName{Name: "SwapWindowLeft"}} },
 	"SwapWindowRight":             func() Action { return &SwapWindowRight{AName: AName{Name: "SwapWindowRight"}} },
 	"SwitchFocusBetweenFloatingAndTiling": func() Action {

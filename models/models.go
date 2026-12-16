@@ -115,6 +115,44 @@ func (a *ActionConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Cast Contains information of a screen cast.
+type Cast struct {
+	//  Stream ID of the screen cast that uniquely identifies it.
+	StreamID uint64 `json:"stream_id"`
+	// SessionID The Session ID of the screen cast.
+	// A session can have multiple screen cast streams.
+	// Then multiple Casts will have the same session_id. Though, usually there’s only one stream per session.
+	// Do not confuse session_id with stream_id.
+	SessionID uint64 `json:"session_id"`
+	// Kind The kind of this screen cast.
+	Kind string `json:"kind"`
+	// Target The target being captured.
+	Target CastTarget `json:"target"`
+	// IsDynamicTarget Whether this is a Dynamic Cast Target screen cast.
+	// Meaning that actions like SetDynamicCastWindow will act on this screen cast.
+	// Keep in mind that the target can change even if this is false.
+	IsDynamicTarget bool `json:"is_dynamic_target"`
+	// IsActive Whether the cast is currently streaming frames.
+	// This can be false for example when switching away to a different scene in OBS, which pauses the stream.
+	IsActive bool `json:"is_active"`
+	// Pid Process ID of the screen cast consumer, if known.
+	// Currently, only wlr-screencopy screen casts can have a pid.
+	Pid int32 `json:"pid"`
+	// PwNodeID PipeWire node ID of the screen cast stream.
+	// This is None for wlr-screencopy casts, and also for PipeWire casts before the node is created (when the cast is just starting up).
+	PwNodeID uint32 `json:"pw_node_id"`
+}
+
+// CastTarget Target of a screen cast.
+type CastTarget struct {
+	// Nothing The target is not yet set, or was cleared.
+	Nothing map[string]string
+	// Output Casting an output.
+	Output Output
+	// Window Casting a window.
+	Window Window
+}
+
 // Config contains the configuration for nirimgr.
 type Config struct {
 	// LogLevel is the log level to use. One of "DEBUG", "INFO", "WARN", "ERROR" should be used. Defaults to "INFO".

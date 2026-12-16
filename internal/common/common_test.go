@@ -118,9 +118,8 @@ func TestRunCommand_ValidationFailure(t *testing.T) {
 
 	for _, cmd := range dangerousCommands {
 		t.Run(cmd, func(t *testing.T) {
-			output, err := RunCommand(cmd)
-			assert.Error(t, err, "RunCommand should reject dangerous command: %s", cmd)
-			assert.Nil(t, output, "output should be nil for rejected commands")
+			err := validateCommand(cmd)
+			assert.Error(t, err, "validateCommand should reject dangerous command: %s", cmd)
 		})
 	}
 }

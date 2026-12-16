@@ -821,6 +821,15 @@ type SetDynamicCastMonitor struct {
 	Output string `json:"output"`
 }
 
+// StopCast Stop a PipeWire screen cast.
+// wlr-screencopy screen casts cannot currently be stopped via IPC.
+type StopCast struct {
+	AName
+	// SessionID Session ID of the screen cast to stop.
+	// If the session has multiple screen cast streams, this will stop all of them.
+	SessionID uint64 `json:"session_id"`
+}
+
 // ClearDynamicCastTarget clears the dynamic cast target, making it show nothing.
 type ClearDynamicCastTarget struct {
 	AName

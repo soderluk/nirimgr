@@ -7,23 +7,57 @@ import (
 	"log/slog"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"reflect"
 
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/models"
 )
 
+func getLogFile() (*os.File, error) {
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+
+	err = os.MkdirAll(filepath.Join(homeDir, ".cache", "nirimgr"), 0o750)
+	if err != nil {
+		return nil, err
+	}
+
+	f, err := os.OpenFile(
+		filepath.Join(homeDir, ".cache", "nirimgr", "log.json"),
+		os.O_APPEND|os.O_CREATE|os.O_WRONLY,
+		0o600,
+	) // #nosec: G304
+	if err != nil {
+		return nil, err
+	}
+	return f, nil
+}
+
 // SetupLogger sets up the logging for the application.
 //
 // The log level can be defined as the string "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"
 // in the configuration file. E.g. "LogLevel": "INFO".
 // Defaults to "DEBUG".
-func SetupLogger() {
-	logLevel := parseLogLevel(config.Config.LogLevel)
-	handler := slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel})
-	logger := slog.New(handler)
+// The logs are both printed on stderr and the log file in ~/.cache/nirimgr/log.json.
+func SetupLogger() (*os.File, error) {
+	f, err := getLogFile()
+	if err != nil {
+		return nil, err
+	}
 
+	logLevel := parseLogLevel(config.Config.LogLevel)
+
+	stderrHandler := slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel})
+	fileHandler := slog.NewJSONHandler(f, &slog.HandlerOptions{Level: logLevel})
+	multiHandler := slog.NewMultiHandler(stderrHandler, fileHandler)
+
+	logger := slog.New(multiHandler)
 	slog.SetDefault(logger)
+
+	return f, nil
 }
 
 // Repr returns the name of the given model.
@@ -40,7 +74,13 @@ func Repr(model any) string {
 		t = t.Elem()
 	}
 
-	return t.Name()
+	name := t.Name()
+
+	if name == "" {
+		name = t.String()
+	}
+
+	return name
 }
 
 // parseLogLevel parses the given log level string to slog log level.
@@ -167,6 +207,8 @@ func RunCommand(command string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %s", err, stderr.String())
 	}
 
+	slog.Info("RunCommand stderr", "stderr", stderr.String())
+
 	return stdout.Bytes(), nil
 }
 
@@ -201,9 +243,9 @@ func validateCommand(command string) error {
 		}
 	}
 
-	// Block commands that start with sudo or su for privilege escalation
+	// Block commands that contains sudo or su for privilege escalation
 	trimmed := bytes.TrimSpace([]byte(command))
-	if bytes.HasPrefix(trimmed, []byte("sudo ")) || bytes.HasPrefix(trimmed, []byte("su ")) {
+	if bytes.Contains(trimmed, []byte("sudo ")) || bytes.Contains(trimmed, []byte("su ")) {
 		return fmt.Errorf("privilege escalation commands (sudo/su) are not allowed")
 	}
 

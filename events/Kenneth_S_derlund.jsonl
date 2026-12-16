@@ -1,1 +1,7 @@
 {"when":"2026-12-16T08:18:52.304308345Z","type":"problem_created","entity":"01a27dee-cf10-77f9-8675-21f4d34c8e32","by":"Kenneth Söderlund"}
+{"when":"2026-12-16T08:39:35.389243037Z","type":"solution_created","entity":"01a27e01-c6dd-76b1-a917-e8267a0b7f8f","by":"Kenneth Söderlund","problem":"01a27dee-cf10-77f9-8675-21f4d34c8e32"}
+{"when":"2026-12-16T08:42:50.687612908Z","type":"solution_submitted","entity":"01a27e01-c6dd-76b1-a917-e8267a0b7f8f","by":"Kenneth Söderlund","problem":"01a27dee-cf10-77f9-8675-21f4d34c8e32"}
+{"when":"2026-12-16T08:44:48.465636706Z","type":"critique_raised","entity":"01a27e06-8dcb-7227-b468-8e5f3256956f","by":"Kenneth Söderlund","target":"01a27e01-c6dd-76b1-a917-e8267a0b7f8f","severity":"medium","title":"Updated the minimum version to 1.27.15 which is the latest version."}
+{"when":"2026-12-16T08:46:34.225392689Z","type":"critique_addressed","entity":"01a27e06-8dcb-7227-b468-8e5f3256956f","by":"Kenneth Söderlund"}
+{"when":"2026-12-16T08:47:00.344747808Z","type":"solution_approved","entity":"01a27e01-c6dd-76b1-a917-e8267a0b7f8f","by":"Kenneth Söderlund"}
+{"when":"2026-12-16T08:47:00.345584051Z","type":"problem_solved","entity":"01a27dee-cf10-77f9-8675-21f4d34c8e32","by":"Kenneth Söderlund"}

@@ -8,7 +8,7 @@ import (
 	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/connection"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
 
@@ -37,7 +37,7 @@ func spawnOrFocus(arg string) {
 		os.Exit(1)
 	}
 
-	var matchedWindow *models.Window
+	var matchedWindow *model.Window
 	command, err := config.Config.SpawnOrFocus.Command(arg)
 	if err != nil {
 		slog.Error("Could not get command", "error", err.Error())

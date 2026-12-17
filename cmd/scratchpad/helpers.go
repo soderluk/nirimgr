@@ -6,13 +6,13 @@ import (
 
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/connection"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // getWorkspace returns a workspace.
 //
 // Given the wtype, we return either the named workspace, focused or active workspace.
-func getWorkspace(wtype string) (*models.Workspace, error) {
+func getWorkspace(wtype string) (*model.Workspace, error) {
 	workspaces, err := connection.ListWorkspaces()
 	if err != nil {
 		return nil, err
@@ -49,15 +49,15 @@ func getWorkspace(wtype string) (*models.Workspace, error) {
 }
 
 // getFocusedWindow returns the currently focused window.
-func getFocusedWindow() (*models.Window, error) {
-	response, err := connection.PerformRequest(models.FocusedWindow)
+func getFocusedWindow() (*model.Window, error) {
+	response, err := connection.PerformRequest(model.FocusedWindow)
 	if err != nil {
 		return nil, err
 	}
 
 	resp := <-response
 
-	var window *models.Window
+	var window *model.Window
 	if err := json.Unmarshal(resp.Ok["FocusedWindow"], &window); err != nil {
 		return nil, err
 	}
@@ -65,8 +65,8 @@ func getFocusedWindow() (*models.Window, error) {
 }
 
 // filterWindows returns a slice of window models depending on the filtering function.
-func filterWindows(data []*models.Window, f func(*models.Window) bool) []*models.Window {
-	w := make([]*models.Window, 0)
+func filterWindows(data []*model.Window, f func(*model.Window) bool) []*model.Window {
+	w := make([]*model.Window, 0)
 	for _, e := range data {
 		if f(e) {
 			w = append(w, e)

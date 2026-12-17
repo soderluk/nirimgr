@@ -11,7 +11,7 @@ import (
 	"reflect"
 
 	"github.com/soderluk/nirimgr/config"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 func getLogFile() (*os.File, error) {
@@ -135,8 +135,8 @@ func SetStringField(field reflect.Value, fieldName string, val string) {
 }
 
 // FilterWindows returns a slice of window models depending on the filtering function.
-func FilterWindows(windows []*models.Window, f func(*models.Window) bool) []*models.Window {
-	w := make([]*models.Window, 0)
+func FilterWindows(windows []*model.Window, f func(*model.Window) bool) []*model.Window {
+	w := make([]*model.Window, 0)
 	for _, e := range windows {
 		if f(e) {
 			w = append(w, e)
@@ -147,13 +147,13 @@ func FilterWindows(windows []*models.Window, f func(*models.Window) bool) []*mod
 }
 
 // FilterWindowsChain is a chainable function, you can use .First() to get the first window in the slice.
-func FilterWindowsChain(windows []*models.Window, f func(*models.Window) bool) models.WindowSlice {
-	return models.WindowSlice{Windows: FilterWindows(windows, f)}
+func FilterWindowsChain(windows []*model.Window, f func(*model.Window) bool) model.WindowSlice {
+	return model.WindowSlice{Windows: FilterWindows(windows, f)}
 }
 
 // FilterWorkspaces returns a slice of workspace models depending on the filtering function.
-func FilterWorkspaces(workspaces []*models.Workspace, f func(*models.Workspace) bool) []*models.Workspace {
-	w := make([]*models.Workspace, 0)
+func FilterWorkspaces(workspaces []*model.Workspace, f func(*model.Workspace) bool) []*model.Workspace {
+	w := make([]*model.Workspace, 0)
 	for _, e := range workspaces {
 		if f(e) {
 			w = append(w, e)
@@ -164,13 +164,13 @@ func FilterWorkspaces(workspaces []*models.Workspace, f func(*models.Workspace) 
 }
 
 // FilterWorkspacesChain is a chainable function, you can use .First() to get the first workspace in the slice.
-func FilterWorkspacesChain(workspaces []*models.Workspace, f func(*models.Workspace) bool) models.WorkspaceSlice {
-	return models.WorkspaceSlice{Workspaces: FilterWorkspaces(workspaces, f)}
+func FilterWorkspacesChain(workspaces []*model.Workspace, f func(*model.Workspace) bool) model.WorkspaceSlice {
+	return model.WorkspaceSlice{Workspaces: FilterWorkspaces(workspaces, f)}
 }
 
 // FilterOutputs returns a slice of output models depending on the filtering function.
-func FilterOutputs(outputs []*models.Output, f func(*models.Output) bool) []*models.Output {
-	o := make([]*models.Output, 0)
+func FilterOutputs(outputs []*model.Output, f func(*model.Output) bool) []*model.Output {
+	o := make([]*model.Output, 0)
 
 	for _, e := range outputs {
 		if f(e) {
@@ -182,8 +182,8 @@ func FilterOutputs(outputs []*models.Output, f func(*models.Output) bool) []*mod
 }
 
 // FilterOutputsChain is a chainable function, you can use .First() to get the first output in the slice.
-func FilterOutputsChain(outputs []*models.Output, f func(*models.Output) bool) models.OutputSlice {
-	return models.OutputSlice{Outputs: FilterOutputs(outputs, f)}
+func FilterOutputsChain(outputs []*model.Output, f func(*model.Output) bool) model.OutputSlice {
+	return model.OutputSlice{Outputs: FilterOutputs(outputs, f)}
 }
 
 // execCommand is a variable that points to exec.Command, allowing us to mock it in tests.

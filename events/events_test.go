@@ -6,7 +6,7 @@ import (
 
 	"github.com/nalgeon/be"
 	"github.com/soderluk/nirimgr/config"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 type DummyEvent struct {
@@ -70,14 +70,14 @@ func TestParseEvent_UnmarshalError(t *testing.T) {
 }
 
 func TestUpdateWindowMatched_MatchAndAction(t *testing.T) {
-	window := &models.Window{ID: 1, Title: "Test window", AppID: "test-app"}
-	existingWindows := map[uint64]*models.Window{}
+	window := &model.Window{ID: 1, Title: "Test window", AppID: "test-app"}
+	existingWindows := map[uint64]*model.Window{}
 
 	// Simulate config
-	cfg := &models.Config{
-		Rules: []models.Rule{
+	cfg := &model.Config{
+		Rules: []model.Rule{
 			{
-				Match: []models.Match{
+				Match: []model.Match{
 					{
 						AppID: "test-app",
 					},
@@ -93,15 +93,15 @@ func TestUpdateWindowMatched_MatchAndAction(t *testing.T) {
 }
 
 func TestUpdateWorkspaceMatched_MatchAndAction(t *testing.T) {
-	workspace := &models.Workspace{ID: 1, Name: "Test workspace", Output: "test-output"}
-	existingWorkspaces := map[uint64]*models.Workspace{}
+	workspace := &model.Workspace{ID: 1, Name: "Test workspace", Output: "test-output"}
+	existingWorkspaces := map[uint64]*model.Workspace{}
 
 	// Simulate config
-	cfg := &models.Config{
-		Rules: []models.Rule{
+	cfg := &model.Config{
+		Rules: []model.Rule{
 			{
 				Type: "workspace",
-				Match: []models.Match{
+				Match: []model.Match{
 					{
 						Name: "Test workspace",
 					},

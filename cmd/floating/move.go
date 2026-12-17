@@ -8,7 +8,7 @@ import (
 	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
 
@@ -32,7 +32,7 @@ var moveCmd = &cobra.Command{
 		if err != nil {
 			return errors.New("could not get windows")
 		}
-		window, err := common.FilterWindowsChain(windows, func(w *models.Window) bool {
+		window, err := common.FilterWindowsChain(windows, func(w *model.Window) bool {
 			return w.IsFocused && w.IsFloating
 		}).First()
 		if err != nil {
@@ -44,7 +44,7 @@ var moveCmd = &cobra.Command{
 			return errors.New("could not get workspaces")
 		}
 
-		workspace, err := common.FilterWorkspacesChain(workspaces, func(w *models.Workspace) bool {
+		workspace, err := common.FilterWorkspacesChain(workspaces, func(w *model.Workspace) bool {
 			return w.IsFocused
 		}).First()
 		if err != nil {
@@ -55,7 +55,7 @@ var moveCmd = &cobra.Command{
 		if err != nil {
 			return errors.New("could not get outputs")
 		}
-		output, err := common.FilterOutputsChain(outputs, func(o *models.Output) bool {
+		output, err := common.FilterOutputsChain(outputs, func(o *model.Output) bool {
 			return o.Name == outputName
 		}).First()
 		if err != nil {
@@ -104,7 +104,7 @@ var moveCmd = &cobra.Command{
 			return errors.New("error parsing action json data")
 		}
 		action := actions.FromRegistry("MoveFloatingWindow", jsonData)
-		action = actions.HandleDynamicIDs(action, models.PossibleKeys{ID: window.ID})
+		action = actions.HandleDynamicIDs(action, model.PossibleKeys{ID: window.ID})
 		connection.PerformAction(action)
 		return nil
 	},

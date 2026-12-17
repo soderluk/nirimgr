@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -50,35 +50,35 @@ func TestHandleDynamicIDs(t *testing.T) {
 	assert.NoError(t, err)
 
 	possibleKeyList := []struct {
-		keys     models.PossibleKeys
+		keys     model.PossibleKeys
 		expected ExpectedDynamicID
 	}{
 		{
-			keys:     models.PossibleKeys{ID: 123, WindowID: 456, ActiveWindowID: 789, WorkspaceID: 321, Index: 1, Reference: models.ReferenceKeys{ID: 123}},
+			keys:     model.PossibleKeys{ID: 123, WindowID: 456, ActiveWindowID: 789, WorkspaceID: 321, Index: 1, Reference: model.ReferenceKeys{ID: 123}},
 			expected: ExpectedDynamicID{ID: 123, WindowID: 123, ActiveWindowID: 789, WorkspaceID: 321, Index: 1, ReferenceID: 123},
 		},
 		{
-			keys:     models.PossibleKeys{WindowID: 456},
+			keys:     model.PossibleKeys{WindowID: 456},
 			expected: ExpectedDynamicID{WindowID: 456},
 		},
 		{
-			keys:     models.PossibleKeys{ActiveWindowID: 789},
+			keys:     model.PossibleKeys{ActiveWindowID: 789},
 			expected: ExpectedDynamicID{ActiveWindowID: 789},
 		},
 		{
-			keys:     models.PossibleKeys{WorkspaceID: 321},
+			keys:     model.PossibleKeys{WorkspaceID: 321},
 			expected: ExpectedDynamicID{WorkspaceID: 321},
 		},
 		{
-			keys:     models.PossibleKeys{Reference: models.ReferenceKeys{ID: 111}},
+			keys:     model.PossibleKeys{Reference: model.ReferenceKeys{ID: 111}},
 			expected: ExpectedDynamicID{ReferenceID: 111},
 		},
 		{
-			keys:     models.PossibleKeys{Reference: models.ReferenceKeys{Index: 2}},
+			keys:     model.PossibleKeys{Reference: model.ReferenceKeys{Index: 2}},
 			expected: ExpectedDynamicID{ReferenceIndex: 2},
 		},
 		{
-			keys:     models.PossibleKeys{Reference: models.ReferenceKeys{Name: "RefName"}},
+			keys:     model.PossibleKeys{Reference: model.ReferenceKeys{Name: "RefName"}},
 			expected: ExpectedDynamicID{ReferenceName: "RefName"},
 		},
 	}

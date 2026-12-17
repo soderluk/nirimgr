@@ -11,7 +11,7 @@ import (
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
 
@@ -47,11 +47,11 @@ func showScratchpad() error {
 		return errors.New("could not unmarshal windows")
 	}
 	// Filter the scratchpad windows.
-	workspaceWindows := filterWindows(windows, func(w *models.Window) bool {
+	workspaceWindows := filterWindows(windows, func(w *model.Window) bool {
 		return w.WorkspaceID == scratchpad.ID
 	})
 
-	var window *models.Window
+	var window *model.Window
 	// Return the last window in the list, if we have any.
 	if len(workspaceWindows) > 0 {
 		// If we have more than one window in the scratchpad, open a launcher to select the window.
@@ -108,7 +108,7 @@ func showScratchpad() error {
 		// If we have actions, append them to the list.
 		if len(config.Config.ShowScratchpadActions) > 0 {
 			for _, action := range actions.ParseRawActions(config.Config.ShowScratchpadActions) {
-				a := actions.HandleDynamicIDs(action, models.PossibleKeys{
+				a := actions.HandleDynamicIDs(action, model.PossibleKeys{
 					ID:       window.ID,
 					WindowID: window.ID,
 				})

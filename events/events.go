@@ -14,7 +14,7 @@ import (
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // Run starts listening on the event stream, and handle the events.
@@ -28,8 +28,8 @@ func Run() {
 		slog.Error("Could not get events", "error", err.Error())
 		panic(err)
 	}
-	existingWindows := make(map[uint64]*models.Window)
-	existingWorkspaces := make(map[uint64]*models.Workspace)
+	existingWindows := make(map[uint64]*model.Window)
+	existingWorkspaces := make(map[uint64]*model.Workspace)
 
 	// Any events we want to specifically listen to and perform actions on the event Window/Workspace/whatever.
 	listenToEvents := config.Config.Events
@@ -103,7 +103,7 @@ func Run() {
 
 // EventStream listens on the events in Niri event-stream.
 //
-// The function will use a goroutine to return the event models.
+// The function will use a goroutine to return the event model.
 // Inspiration from: https://github.com/probeldev/niri-float-sticky
 func EventStream() (<-chan Event, error) {
 	stream := make(chan Event)
@@ -133,7 +133,7 @@ func EventStream() (<-chan Event, error) {
 		}
 	}()
 
-	if err := socket.Send(fmt.Sprintf("\"%s\"", models.EventStream)); err != nil {
+	if err := socket.Send(fmt.Sprintf("\"%s\"", model.EventStream)); err != nil {
 		return nil, fmt.Errorf("error requesting event stream: %w", err)
 	}
 
@@ -160,7 +160,7 @@ func ParseEvent(event map[string]json.RawMessage) (string, Event, error) {
 // If the matching window has any defined actions in the config, run them sequentially on the matched window.
 // The functionality is taken from the "Dynamic open-float script, for Bitwarden and other windows that set title/app-id late":
 // https://github.com/YaLTeR/niri/discussions/1599
-func matchWindowAndPerformActions(window *models.Window, existingWindows map[uint64]*models.Window) {
+func matchWindowAndPerformActions(window *model.Window, existingWindows map[uint64]*model.Window) {
 	window.Matched = false
 	if existing, ok := existingWindows[window.ID]; ok {
 		window.Matched = existing.Matched
@@ -168,7 +168,7 @@ func matchWindowAndPerformActions(window *models.Window, existingWindows map[uin
 
 	matchedBefore := window.Matched
 	window.Matched = false
-	var actionConfigs map[string]models.ActionConfig
+	var actionConfigs map[string]model.ActionConfig
 	for _, r := range config.Config.GetRules() {
 		if r.Type != "window" && r.Type != "" {
 			continue
@@ -193,7 +193,7 @@ func matchWindowAndPerformActions(window *models.Window, existingWindows map[uin
 					slog.Error("Error in EvaluateCondition", slog.Any("error", err))
 				}
 				if evaluationResult {
-					a = actions.HandleDynamicIDs(a, models.PossibleKeys{
+					a = actions.HandleDynamicIDs(a, model.PossibleKeys{
 						ID:       window.ID,
 						WindowID: window.ID,
 					})
@@ -209,7 +209,7 @@ func matchWindowAndPerformActions(window *models.Window, existingWindows map[uin
 // matchWorkspaceAndPerformActions updates the workspace struct if it matches the rule as configured in the config file.
 //
 // If the matching workspace has any defined actions in the config, run them sequentially on the matched workspace.
-func matchWorkspaceAndPerformActions(workspace *models.Workspace, existingWorkspaces map[uint64]*models.Workspace) {
+func matchWorkspaceAndPerformActions(workspace *model.Workspace, existingWorkspaces map[uint64]*model.Workspace) {
 	workspace.Matched = false
 	if existing, ok := existingWorkspaces[workspace.ID]; ok {
 		workspace.Matched = existing.Matched
@@ -217,7 +217,7 @@ func matchWorkspaceAndPerformActions(workspace *models.Workspace, existingWorksp
 	matchedBefore := workspace.Matched
 
 	workspace.Matched = false
-	var actionConfigs map[string]models.ActionConfig
+	var actionConfigs map[string]model.ActionConfig
 	for _, r := range config.Config.GetRules() {
 		if r.Type != "workspace" {
 			continue
@@ -242,10 +242,10 @@ func matchWorkspaceAndPerformActions(workspace *models.Workspace, existingWorksp
 					slog.Error("Error in EvaluateCondition", slog.Any("error", err))
 				}
 				if evaluationResult {
-					a = actions.HandleDynamicIDs(a, models.PossibleKeys{
+					a = actions.HandleDynamicIDs(a, model.PossibleKeys{
 						ID:             workspace.ID,
 						ActiveWindowID: workspace.ActiveWindowID,
-						Reference: models.ReferenceKeys{
+						Reference: model.ReferenceKeys{
 							ID:    workspace.ID,
 							Index: workspace.Idx,
 							Name:  workspace.Name,

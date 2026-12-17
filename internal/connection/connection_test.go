@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -120,9 +120,9 @@ func TestPerformRequest(t *testing.T) {
 		return &NiriSocket{conn: &mockConn{readData: []string{`{"foo":"bar"}`}}}
 	}
 
-	// Patch models.Response to be compatible for test
+	// Patch model.Response to be compatible for test
 	// This is a hack for demonstration; in real code, use interfaces or dependency injection
-	stream, err := PerformRequest(models.Version)
+	stream, err := PerformRequest(model.Version)
 	assert.NoError(t, err)
 	resp, ok := <-stream
 	assert.True(t, ok)

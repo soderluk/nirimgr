@@ -18,7 +18,7 @@ import (
 	"sync"
 
 	"github.com/soderluk/nirimgr/actions"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // NiriSocket contains the connection to the socket.
@@ -124,8 +124,8 @@ func PerformAction(action actions.Action) bool {
 //
 // The request is one of the requests that niri can handle.
 // The supported requests are defined here: https://docs.rs/niri-ipc/latest/niri_ipc/enum.Request.html
-func PerformRequest(req models.NiriRequest) (<-chan models.Response, error) {
-	stream := make(chan models.Response)
+func PerformRequest(req model.NiriRequest) (<-chan model.Response, error) {
+	stream := make(chan model.Response)
 	socket := Socket()
 
 	go func() {
@@ -138,7 +138,7 @@ func PerformRequest(req models.NiriRequest) (<-chan models.Response, error) {
 				continue
 			}
 
-			var response models.Response
+			var response model.Response
 
 			if err := json.Unmarshal(line, &response); err != nil {
 				slog.Error("Error decoding JSON", "error", err.Error())
@@ -156,12 +156,12 @@ func PerformRequest(req models.NiriRequest) (<-chan models.Response, error) {
 }
 
 // ListWindows returns the current list of windows from Niri IPC.
-func ListWindows() ([]*models.Window, error) {
-	response, _ := PerformRequest(models.Windows)
+func ListWindows() ([]*model.Window, error) {
+	response, _ := PerformRequest(model.Windows)
 
 	resp := <-response
 
-	var windows []*models.Window
+	var windows []*model.Window
 
 	if err := json.Unmarshal(resp.Ok["Windows"], &windows); err != nil {
 		return nil, fmt.Errorf("could not unmarshal windows")
@@ -170,15 +170,15 @@ func ListWindows() ([]*models.Window, error) {
 }
 
 // ListWorkspaces returns the current list of workspaces from Niri IPC.
-func ListWorkspaces() ([]*models.Workspace, error) {
-	response, err := PerformRequest(models.Workspaces)
+func ListWorkspaces() ([]*model.Workspace, error) {
+	response, err := PerformRequest(model.Workspaces)
 	if err != nil {
 		return nil, err
 	}
 
 	resp := <-response
 
-	var workspaces []*models.Workspace
+	var workspaces []*model.Workspace
 	if err := json.Unmarshal(resp.Ok["Workspaces"], &workspaces); err != nil {
 		return nil, err
 	}
@@ -187,18 +187,18 @@ func ListWorkspaces() ([]*models.Workspace, error) {
 }
 
 // ListOutputs returns the current list of outputs from Niri IPC.
-func ListOutputs() ([]*models.Output, error) {
-	response, err := PerformRequest(models.Outputs)
+func ListOutputs() ([]*model.Output, error) {
+	response, err := PerformRequest(model.Outputs)
 	if err != nil {
 		return nil, err
 	}
 	resp := <-response
 
-	var outputMap map[string]*models.Output
+	var outputMap map[string]*model.Output
 	if err := json.Unmarshal(resp.Ok["Outputs"], &outputMap); err != nil {
 		return nil, err
 	}
-	var outputs []*models.Output
+	var outputs []*model.Output
 	for _, output := range outputMap {
 		outputs = append(outputs, output)
 	}

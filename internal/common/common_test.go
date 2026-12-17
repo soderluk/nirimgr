@@ -6,17 +6,17 @@ import (
 	"os/exec"
 	"testing"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestRepr(t *testing.T) {
-	config := models.Config{}
+	config := model.Config{}
 	r := Repr(config)
 	assert.Equal(t, "Config", r)
 	r = Repr(nil)
 	assert.Equal(t, "", r)
-	window := &models.Window{ID: 1}
+	window := &model.Window{ID: 1}
 	r = Repr(window)
 	assert.Equal(t, "Window", r)
 }

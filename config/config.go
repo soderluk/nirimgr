@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 var (
@@ -22,7 +22,7 @@ var (
 	// CommitSHA contains the build commit SHA hash.
 	CommitSHA string = "unknown"
 	// Config contains all configurations
-	Config *models.Config
+	Config *model.Config
 
 	// userHomeDir is the function used to retrieve the user's home directory.
 	// It can be overridden in tests.
@@ -56,7 +56,7 @@ func getConfigFile(filename string) (*os.File, error) {
 // newConfig configures the application.
 //
 // Returns the decoded data from the specified config file in the config struct.
-func newConfig(filename string) (*models.Config, error) {
+func newConfig(filename string) (*model.Config, error) {
 	f, err := getConfigFile(filename)
 	if err != nil {
 		return nil, err
@@ -68,7 +68,7 @@ func newConfig(filename string) (*models.Config, error) {
 		}
 	}()
 
-	var c *models.Config
+	var c *model.Config
 	err = json.NewDecoder(f).Decode(&c)
 
 	slog.Debug("Configured", "config", c)

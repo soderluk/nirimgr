@@ -3,7 +3,7 @@ package events
 import (
 	"testing"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 func TestEName_GetName(t *testing.T) {
@@ -15,10 +15,10 @@ func TestEName_GetName(t *testing.T) {
 }
 
 func TestWorkspacesChanged(t *testing.T) {
-	ws := &models.Workspace{ID: 1}
+	ws := &model.Workspace{ID: 1}
 	e := WorkspacesChanged{
 		EName:      EName{Name: "WorkspacesChanged"},
-		Workspaces: []*models.Workspace{ws},
+		Workspaces: []*model.Workspace{ws},
 	}
 	if len(e.Workspaces) != 1 || e.Workspaces[0].ID != 1 {
 		t.Errorf("unexpected workspace data")
@@ -59,10 +59,10 @@ func TestWorkspaceActiveWindowChanged(t *testing.T) {
 }
 
 func TestWindowsChanged(t *testing.T) {
-	w := &models.Window{ID: 5}
+	w := &model.Window{ID: 5}
 	e := WindowsChanged{
 		EName:   EName{Name: "WindowsChanged"},
-		Windows: []*models.Window{w},
+		Windows: []*model.Window{w},
 	}
 	if len(e.Windows) != 1 || e.Windows[0].ID != 5 {
 		t.Errorf("unexpected windows data")
@@ -70,7 +70,7 @@ func TestWindowsChanged(t *testing.T) {
 }
 
 func TestWindowOpenedOrChanged(t *testing.T) {
-	w := &models.Window{ID: 8}
+	w := &model.Window{ID: 8}
 	e := WindowOpenedOrChanged{
 		EName:  EName{Name: "WindowOpenedOrChanged"},
 		Window: w,
@@ -112,7 +112,7 @@ func TestWindowUrgencyChanged(t *testing.T) {
 }
 
 func TestKeyboardLayoutsChanged(t *testing.T) {
-	kl := models.KeyboardLayouts{Names: []string{"us", "se"}}
+	kl := model.KeyboardLayouts{Names: []string{"us", "se"}}
 	e := KeyboardLayoutsChanged{
 		EName:           EName{Name: "KeyboardLayoutsChanged"},
 		KeyboardLayouts: kl,

@@ -3,7 +3,7 @@ package events
 import (
 	"encoding/json"
 
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // If more events are added in Niri, we must define them here, and add them to the EventRegistry.
@@ -13,7 +13,7 @@ import (
 // NOTE: We have to use GetName, since the field is called Name.
 type Event interface {
 	GetName() string
-	GetPossibleKeys() models.PossibleKeys
+	GetPossibleKeys() model.PossibleKeys
 }
 
 // EName defines the name of the event.
@@ -28,10 +28,10 @@ func (e EName) GetName() string {
 
 // GetPossibleKeys extracts relevant IDs and fields from any event.
 // This is a default implementation that should work for most events.
-func (e EName) GetPossibleKeys() models.PossibleKeys {
+func (e EName) GetPossibleKeys() model.PossibleKeys {
 	// This default implementation returns empty keys since EName itself has no useful fields
 	// Individual event types can override this method if they have specific fields to extract
-	return models.PossibleKeys{}
+	return model.PossibleKeys{}
 }
 
 // CastsChanged The screen casts have changed.
@@ -39,14 +39,14 @@ type CastsChanged struct {
 	EName
 	// Casts contains the new screen cast information.
 	// This configuration completely replaces the previous configuration. I.e. if any casts are missing from here, then they were stopped.
-	Casts []models.Cast `json:"casts"`
+	Casts []model.Cast `json:"casts"`
 }
 
 // CastStartedOrChanged A screen cast started, or an existing cast changed.
 type CastStartedOrChanged struct {
 	EName
 	// Cast contains the cast that started or changed.
-	Cast models.Cast `json:"cast"`
+	Cast model.Cast `json:"cast"`
 }
 
 // CastStopped A screen cast stopped.
@@ -63,7 +63,7 @@ type WorkspacesChanged struct {
 	//
 	// This configuration completely replaces the previous configuration. If any workspaces
 	// are missing from here, then they were deleted.
-	Workspaces []*models.Workspace `json:"workspaces"`
+	Workspaces []*model.Workspace `json:"workspaces"`
 }
 
 // WorkspaceUrgencyChanged when the workspace urgency changed.
@@ -76,8 +76,8 @@ type WorkspaceUrgencyChanged struct {
 }
 
 // GetPossibleKeys extracts the workspace ID from this event.
-func (w WorkspaceUrgencyChanged) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WorkspaceUrgencyChanged) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:          w.ID,
 		WorkspaceID: w.ID,
 	}
@@ -96,8 +96,8 @@ type WorkspaceActivated struct {
 }
 
 // GetPossibleKeys extracts the workspace ID from this event.
-func (w WorkspaceActivated) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WorkspaceActivated) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:          w.ID,
 		WorkspaceID: w.ID,
 	}
@@ -113,8 +113,8 @@ type WorkspaceActiveWindowChanged struct {
 }
 
 // GetPossibleKeys extracts the workspace and window IDs from this event.
-func (w WorkspaceActiveWindowChanged) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WorkspaceActiveWindowChanged) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		WorkspaceID:    w.WorkspaceID,
 		ActiveWindowID: w.ActiveWindowID,
 	}
@@ -127,7 +127,7 @@ type WindowsChanged struct {
 	//
 	// This configuration completely replaces the previous configuration. If any windows
 	// are missing from here, then they were closed.
-	Windows []*models.Window `json:"windows"`
+	Windows []*model.Window `json:"windows"`
 }
 
 // WindowOpenedOrChanged when a new toplevel window was opened, or an existing toplevel window changed.
@@ -136,7 +136,7 @@ type WindowOpenedOrChanged struct {
 	// Window contains the new or updated window.
 	//
 	// If the window is focused, all other windows are no longer focused.
-	Window *models.Window `json:"window"`
+	Window *model.Window `json:"window"`
 }
 
 // WindowClosed when a toplevel window was closed.
@@ -147,8 +147,8 @@ type WindowClosed struct {
 }
 
 // GetPossibleKeys extracts the window ID from this event.
-func (w WindowClosed) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WindowClosed) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:       w.ID,
 		WindowID: w.ID,
 	}
@@ -164,8 +164,8 @@ type WindowFocusChanged struct {
 }
 
 // GetPossibleKeys extracts the window ID from this event.
-func (w WindowFocusChanged) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WindowFocusChanged) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:       w.ID,
 		WindowID: w.ID,
 	}
@@ -181,8 +181,8 @@ type WindowUrgencyChanged struct {
 }
 
 // GetPossibleKeys extracts the window ID from this event.
-func (w WindowUrgencyChanged) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WindowUrgencyChanged) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:       w.ID,
 		WindowID: w.ID,
 	}
@@ -193,7 +193,7 @@ type WindowLayoutChange struct {
 	// WindowID the window id in the layout change.
 	WindowID uint64
 	// Layout the layout of the window.
-	Layout models.WindowLayout
+	Layout model.WindowLayout
 }
 
 // UnmarshalJSON custom unmarshal method to handle tuples.
@@ -223,7 +223,7 @@ type WindowLayoutsChanged struct {
 type KeyboardLayoutsChanged struct {
 	EName
 	// KeyboardLayouts contains the new keyboard layout configuration.
-	KeyboardLayouts models.KeyboardLayouts `json:"keyboard_layouts"`
+	KeyboardLayouts model.KeyboardLayouts `json:"keyboard_layouts"`
 }
 
 // KeyboardLayoutSwitched when the keyboard layout switched.
@@ -234,8 +234,8 @@ type KeyboardLayoutSwitched struct {
 }
 
 // GetPossibleKeys extracts the layout index from this event.
-func (k KeyboardLayoutSwitched) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (k KeyboardLayoutSwitched) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		Index: k.Idx,
 	}
 }
@@ -291,8 +291,8 @@ type WindowFocusTimestampChanged struct {
 }
 
 // GetPossibleKeys extracts the window ID from this event.
-func (w WindowFocusTimestampChanged) GetPossibleKeys() models.PossibleKeys {
-	return models.PossibleKeys{
+func (w WindowFocusTimestampChanged) GetPossibleKeys() model.PossibleKeys {
+	return model.PossibleKeys{
 		ID:       w.ID,
 		WindowID: w.ID,
 	}

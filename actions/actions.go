@@ -1,11 +1,11 @@
 // Package actions contains all the actions Niri currently supports.
 //
-// A thing to note: we need to add the models.AName embedded struct to all the actions:
+// A thing to note: we need to add the model.AName embedded struct to all the actions:
 //
-//	models.AName{Name: "ActionName"}
+//	model.AName{Name: "ActionName"}
 //	Example:
 //	type Quit struct{
-//		models.AName
+//		model.AName
 //		SkipConfirmation bool `json:"skip_confirmation"`
 //	}
 //
@@ -22,7 +22,7 @@ import (
 	"reflect"
 
 	"github.com/soderluk/nirimgr/internal/common"
-	"github.com/soderluk/nirimgr/models"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // HandleDynamicIDs assigns the given possible keys to the action.
@@ -32,7 +32,7 @@ import (
 // last the Name.
 // This is used for the matching of workspaces and windows. Since we only get to know
 // the necessary IDs during runtime, we want to be able to set them dynamically.
-func HandleDynamicIDs(a Action, possibleKeys models.PossibleKeys) Action {
+func HandleDynamicIDs(a Action, possibleKeys model.PossibleKeys) Action {
 	value := reflect.ValueOf(a)
 	// nolint:govet
 	if value.Kind() == reflect.Pointer {

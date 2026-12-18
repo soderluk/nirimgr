@@ -5,26 +5,25 @@ import (
 	"fmt"
 
 	"github.com/soderluk/nirimgr/internal/domain/model"
-	"github.com/soderluk/nirimgr/internal/niri"
 )
 
 // getWorkspace returns a workspace.
 //
 // Given the wtype, we return either the named scratchpad workspace, focused or active workspace.
-// scratchpadWorkspace is the configured scratchpad workspace name.
-func getWorkspace(client niri.Client, scratchpadWorkspace, wtype string) (*model.Workspace, error) {
-	workspaces, err := client.ListWorkspaces()
+func (s *Service) getWorkspace(wtype string) (*model.Workspace, error) {
+	workspaces, err := s.client.ListWorkspaces()
 	if err != nil {
 		return nil, err
 	}
 
-	// If the wtype is not given, default to "scratchpad"
-	if wtype == "" {
-		wtype = "scratchpad"
-	}
 	// If the scratchpad workspace is not configured, default to "scratchpad"
+	scratchpadWorkspace := s.cfg.ScratchpadWorkspace
 	if scratchpadWorkspace == "" {
 		scratchpadWorkspace = "scratchpad"
+	}
+	// If the wtype is not given, default to the scratchpad workspace
+	if wtype == "" {
+		wtype = scratchpadWorkspace
 	}
 	for _, workspace := range workspaces {
 		switch wtype {
@@ -47,9 +46,9 @@ func getWorkspace(client niri.Client, scratchpadWorkspace, wtype string) (*model
 	return nil, fmt.Errorf("no workspace found matching '%v'", wtype)
 }
 
-// getFocusedWindow returns the currently focused window.
-func getFocusedWindow(client niri.Client) (*model.Window, error) {
-	data, err := client.Send(model.FocusedWindow)
+// getFocusedWindow returns the currently focused window, or nil if no window is focused.
+func (s *Service) getFocusedWindow() (*model.Window, error) {
+	data, err := s.client.Send(model.FocusedWindow)
 	if err != nil {
 		return nil, err
 	}
@@ -59,16 +58,4 @@ func getFocusedWindow(client niri.Client) (*model.Window, error) {
 		return nil, err
 	}
 	return window, nil
-}
-
-// filterWindows returns a slice of window models depending on the filtering function.
-func filterWindows(data []*model.Window, f func(*model.Window) bool) []*model.Window {
-	w := make([]*model.Window, 0)
-	for _, e := range data {
-		if f(e) {
-			w = append(w, e)
-		}
-	}
-
-	return w
 }

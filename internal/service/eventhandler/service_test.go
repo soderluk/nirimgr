@@ -5,35 +5,10 @@ import (
 	"testing"
 
 	"github.com/nalgeon/be"
-	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/event"
 	"github.com/soderluk/nirimgr/internal/domain/model"
+	"github.com/soderluk/nirimgr/internal/niri/niritest"
 )
-
-// fakeClient records performed actions and replays the given events.
-type fakeClient struct {
-	events    []event.Event
-	performed []action.Action
-}
-
-func (f *fakeClient) PerformAction(a action.Action) error {
-	f.performed = append(f.performed, a)
-	return nil
-}
-
-func (f *fakeClient) Send(model.NiriRequest) ([]byte, error)      { return nil, nil }
-func (f *fakeClient) ListWindows() ([]*model.Window, error)       { return nil, nil }
-func (f *fakeClient) ListWorkspaces() ([]*model.Workspace, error) { return nil, nil }
-func (f *fakeClient) ListOutputs() ([]*model.Output, error)       { return nil, nil }
-
-func (f *fakeClient) EventStream() (<-chan event.Event, error) {
-	ch := make(chan event.Event, len(f.events))
-	for _, e := range f.events {
-		ch <- e
-	}
-	close(ch)
-	return ch, nil
-}
 
 func TestUpdateWindowMatched_MatchAndAction(t *testing.T) {
 	window := &model.Window{ID: 1, Title: "Test window", AppID: "test-app"}
@@ -50,7 +25,7 @@ func TestUpdateWindowMatched_MatchAndAction(t *testing.T) {
 			},
 		},
 	}
-	svc := New(&fakeClient{}, cfg)
+	svc := New(&niritest.Fake{}, cfg)
 	svc.matchWindowAndPerformActions(window, existingWindows)
 	if !window.Matched {
 		t.Errorf("Expected window to be matched")
@@ -73,7 +48,7 @@ func TestUpdateWorkspaceMatched_MatchAndAction(t *testing.T) {
 			},
 		},
 	}
-	svc := New(&fakeClient{}, cfg)
+	svc := New(&niritest.Fake{}, cfg)
 	svc.matchWorkspaceAndPerformActions(workspace, existingWorkspaces)
 	if !workspace.Matched {
 		t.Errorf("Expected workspace to be matched")
@@ -92,7 +67,7 @@ func TestRun_PerformsActionOnMatchedWindowOnce(t *testing.T) {
 		},
 	}
 	win := &model.Window{ID: 7, AppID: "test-app"}
-	client := &fakeClient{events: []event.Event{
+	client := &niritest.Fake{Events: []event.Event{
 		&event.WindowOpenedOrChanged{EName: event.EName{Name: "WindowOpenedOrChanged"}, Window: win},
 		// Same window again: it was already matched, so no new action.
 		&event.WindowOpenedOrChanged{EName: event.EName{Name: "WindowOpenedOrChanged"}, Window: &model.Window{ID: 7, AppID: "test-app"}},
@@ -100,8 +75,8 @@ func TestRun_PerformsActionOnMatchedWindowOnce(t *testing.T) {
 
 	New(client, cfg).Run()
 
-	be.Equal(t, len(client.performed), 1)
-	be.Equal(t, client.performed[0].GetName(), "MoveWindowToFloating")
+	be.Equal(t, len(client.Performed), 1)
+	be.Equal(t, client.Performed[0].GetName(), "MoveWindowToFloating")
 }
 
 func TestEvaluateCondition(t *testing.T) {

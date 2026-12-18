@@ -32,11 +32,13 @@ func New(client niri.Client, cfg *model.Config) *Service {
 // Initially the thought was to support the "Dynamic open-float script, for Bitwarden and other windows that set title/app-id late":
 // https://github.com/YaLTeR/niri/discussions/1599
 // But it doesn't stop us from handling other types of events as well.
-func (s *Service) Run() {
+//
+// Run returns an error if the event stream cannot be opened, and nil once the
+// event stream is closed.
+func (s *Service) Run() error {
 	events, err := s.client.EventStream()
 	if err != nil {
-		slog.Error("Could not get events", "error", err.Error())
-		panic(err)
+		return fmt.Errorf("could not get event stream: %w", err)
 	}
 	existingWindows := make(map[uint64]*model.Window)
 	existingWorkspaces := make(map[uint64]*model.Workspace)
@@ -111,6 +113,7 @@ func (s *Service) Run() {
 			}
 		}
 	}
+	return nil
 }
 
 // matchWindowAndPerformActions updates the window struct if it matches the rule as configured in the config file.

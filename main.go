@@ -35,6 +35,7 @@
 package main
 
 import (
+	"fmt"
 	"log/slog"
 	"os"
 
@@ -44,20 +45,30 @@ import (
 )
 
 func main() {
+	os.Exit(run())
+}
+
+// run sets up config and logging, executes the CLI and returns the exit code.
+// It is separate from main so deferred cleanup runs before os.Exit.
+func run() int {
 	cfg, err := config.NewLoader().Load("config.json")
 	if err != nil {
-		panic(err)
+		fmt.Fprintln(os.Stderr, "failed to load config:", err)
+		return 1
 	}
 	f, err := logging.SetupLogger(cfg.LogLevel)
 	if err != nil {
-		panic(err.Error())
+		fmt.Fprintln(os.Stderr, "failed to set up logging:", err)
+		return 1
 	}
 	defer func() {
 		if err := f.Close(); err != nil {
 			slog.Error("Could not close log file", "error", err.Error())
 		}
 	}()
+	// Cobra has already printed the error; only the exit status is left to set.
 	if err := cli.Execute(cfg); err != nil {
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }

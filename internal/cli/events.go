@@ -12,8 +12,9 @@ func newEventsCmd(svc *eventhandler.Service) *cobra.Command {
 		Short: "Listen to niri event stream and act to events.",
 		Long: `This command listens to the niri event stream, and when an event is seen,
 		acts on it as defined in the configuration. See config.json rules section.`,
-		Run: func(cmd *cobra.Command, args []string) {
-			svc.Run()
+		SilenceUsage: true,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return svc.Run()
 		},
 	}
 }

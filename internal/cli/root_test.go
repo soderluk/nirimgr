@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/soderluk/nirimgr/internal/domain/action"
@@ -45,6 +46,15 @@ func TestEvents(t *testing.T) {
 	// The fake stream is closed right away, so the command returns.
 	_, err := run(t, &niritest.Fake{}, "events")
 	require.NoError(t, err)
+}
+
+func TestEvents_StreamErrorIsReturnedWithoutUsage(t *testing.T) {
+	streamErr := errors.New("no socket")
+
+	out, err := run(t, &niritest.Fake{Err: streamErr}, "events")
+
+	require.ErrorIs(t, err, streamErr)
+	require.NotContains(t, out, "Usage:")
 }
 
 func TestScratchMove(t *testing.T) {

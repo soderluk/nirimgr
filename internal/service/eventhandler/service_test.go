@@ -2,6 +2,7 @@ package eventhandler
 
 import (
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/nalgeon/be"
@@ -73,10 +74,20 @@ func TestRun_PerformsActionOnMatchedWindowOnce(t *testing.T) {
 		&event.WindowOpenedOrChanged{EName: event.EName{Name: "WindowOpenedOrChanged"}, Window: &model.Window{ID: 7, AppID: "test-app"}},
 	}}
 
-	New(client, cfg).Run()
+	be.Err(t, New(client, cfg).Run(), nil)
 
 	be.Equal(t, len(client.Performed), 1)
 	be.Equal(t, client.Performed[0].GetName(), "MoveWindowToFloating")
+}
+
+func TestRun_EventStreamError(t *testing.T) {
+	streamErr := errors.New("no socket")
+	client := &niritest.Fake{Err: streamErr}
+
+	err := New(client, &model.Config{}).Run()
+
+	be.Err(t, err, streamErr)
+	be.Equal(t, len(client.Performed), 0)
 }
 
 func TestEvaluateCondition(t *testing.T) {

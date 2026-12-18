@@ -16,16 +16,16 @@ vet:
     go vet ./...
 
 build: fmt vet
-    @go build -ldflags "{{ ldflags }}" .
+    @go build -ldflags "{{ ldflags }}" ./cmd/nirimgr
 
 install:
-    @go install -ldflags "{{ ldflags }}"
+    @go install -ldflags "{{ ldflags }}" ./cmd/nirimgr
 
 test:
     @go test ./... -coverprofile cover.out
 
 run RUNARGS:
-    @go run -ldflags "{{ ldflags }}" ./main.go {{ RUNARGS }}
+    @go run -ldflags "{{ ldflags }}" ./cmd/nirimgr {{ RUNARGS }}
 
 update:
     go get -u=patch ./... 

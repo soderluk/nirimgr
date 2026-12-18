@@ -26,7 +26,7 @@ the language, as well as learn a bit more on the Niri IPC and how it works.
 
 ## Using go install
 
-Run `go install github.com/soderluk/nirimgr@latest` to install the latest version of nirimgr.
+Run `go install github.com/soderluk/nirimgr/cmd/nirimgr@latest` to install the latest version of nirimgr.
 
 ## From GitHub Releases
 

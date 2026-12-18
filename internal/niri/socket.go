@@ -101,7 +101,7 @@ func (c *SocketClient) request(request any) (json.RawMessage, error) {
 // Unlike bufio.Scanner it has no line length limit, which matters for large replies.
 func readLine(r *bufio.Reader) ([]byte, error) {
 	line, err := r.ReadBytes('\n')
-	if err != nil && !(errors.Is(err, io.EOF) && len(line) > 0) {
+	if err != nil && (!errors.Is(err, io.EOF) || len(line) == 0) {
 		return nil, err
 	}
 	if n := len(line); n > 0 && line[n-1] == '\n' {

@@ -22,13 +22,17 @@ func newListCmd() *cobra.Command {
 			out := cmd.OutOrStdout()
 			switch args[0] {
 			case "actions":
-				fmt.Fprintln(out, "nirimgr supports the following actions:")
+				if _, err := fmt.Fprintln(out, "nirimgr supports the following actions:"); err != nil {
+					return err
+				}
 				return renderTable(out, action.List(), func(name string) any {
 					factory, _ := action.Get(name)
 					return factory()
 				})
 			case "events":
-				fmt.Fprintln(out, "nirimgr supports the following events:")
+				if _, err := fmt.Fprintln(out, "nirimgr supports the following events:"); err != nil {
+					return err
+				}
 				return renderTable(out, event.List(), func(name string) any {
 					factory, _ := event.Get(name)
 					return factory()
@@ -49,7 +53,7 @@ func renderTable(out io.Writer, names []string, newEntry func(name string) any) 
 	for _, name := range names {
 		fields := extractFields(newEntry(name))
 		if err := table.Append([]string{name, fmt.Sprintf("%+v", fields)}); err != nil {
-			fmt.Fprintf(out, "could not append %v to table, error: %v", name, err)
+			_, _ = fmt.Fprintf(out, "could not append %v to table, error: %v", name, err)
 			continue
 		}
 	}

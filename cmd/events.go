@@ -1,7 +1,9 @@
 package cmd
 
 import (
-	"github.com/soderluk/nirimgr/events"
+	"github.com/soderluk/nirimgr/config"
+	"github.com/soderluk/nirimgr/internal/niri"
+	"github.com/soderluk/nirimgr/internal/service/eventhandler"
 
 	"github.com/spf13/cobra"
 )
@@ -13,7 +15,7 @@ var eventsCmd = &cobra.Command{
 	Long: `This command listens to the niri event stream, and when an event is seen,
 		acts on it as defined in the configuration. See config.json rules section.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		events.Run()
+		eventhandler.New(niri.NewSocketClient(), config.Config).Run()
 	},
 }
 

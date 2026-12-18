@@ -5,11 +5,10 @@ import (
 	"log/slog"
 	"os"
 	"reflect"
-	"sort"
 
 	"github.com/olekukonko/tablewriter"
-	"github.com/soderluk/nirimgr/events"
 	"github.com/soderluk/nirimgr/internal/domain/action"
+	"github.com/soderluk/nirimgr/internal/domain/event"
 	"github.com/spf13/cobra"
 )
 
@@ -68,13 +67,10 @@ func listActions() {
 // listEvents lists all the defined events.
 func listEvents() {
 	fmt.Println("nirimgr supports the following events:")
-	eventsSorted := msort(events.EventRegistry)
-
 	table := startTable()
-	for _, name := range eventsSorted {
-		event := events.EventRegistry[name]
-		model := event()
-		fields := extractFields(model)
+	for _, name := range event.List() {
+		factory, _ := event.Get(name)
+		fields := extractFields(factory())
 		err := table.Append([]string{name, fmt.Sprintf("%+v", fields)})
 		if err != nil {
 			fmt.Printf("could not append %v to table, error: %v", name, err)
@@ -85,16 +81,6 @@ func listEvents() {
 	if err != nil {
 		fmt.Printf("could not render table %v", err)
 	}
-}
-
-// msort sorts the given map by keys and returns the sorted list as a slice.
-func msort[T any](m map[string]T) []string {
-	l := make([]string, 0, len(m))
-	for k := range m {
-		l = append(l, k)
-	}
-	sort.Strings(l)
-	return l
 }
 
 // extractFields extracts the fields in a struct.

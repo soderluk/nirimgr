@@ -5,9 +5,9 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
@@ -103,9 +103,9 @@ var moveCmd = &cobra.Command{
 		if err != nil {
 			return errors.New("error parsing action json data")
 		}
-		action := actions.FromRegistry("MoveFloatingWindow", jsonData)
-		action = actions.HandleDynamicIDs(action, model.PossibleKeys{ID: window.ID})
-		connection.PerformAction(action)
+		act := action.FromRegistry("MoveFloatingWindow", jsonData)
+		act = action.HandleDynamicIDs(act, model.PossibleKeys{ID: window.ID})
+		connection.PerformAction(act)
 		return nil
 	},
 }

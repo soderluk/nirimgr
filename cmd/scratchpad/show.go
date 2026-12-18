@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
@@ -89,26 +89,26 @@ func showScratchpad() error {
 			window = workspaceWindows[len(workspaceWindows)-1]
 		}
 
-		actionList := []actions.Action{
-			actions.MoveWindowToWorkspace{
-				AName:    actions.AName{Name: "MoveWindowToWorkspace"},
+		actionList := []action.Action{
+			action.MoveWindowToWorkspace{
+				AName:    action.AName{Name: "MoveWindowToWorkspace"},
 				WindowID: window.ID,
-				Reference: actions.WorkspaceReferenceArg{
+				Reference: action.WorkspaceReferenceArg{
 					ID: focusedWorkspace.ID,
 				},
 				Focus: true,
 			},
 			// Manually focus the window, since the `Focus: true` does nothing in the above action.
-			actions.FocusWindow{
-				AName: actions.AName{Name: "FocusWindow"},
+			action.FocusWindow{
+				AName: action.AName{Name: "FocusWindow"},
 				ID:    window.ID,
 			},
 		}
 
 		// If we have actions, append them to the list.
 		if len(config.Config.ShowScratchpadActions) > 0 {
-			for _, action := range actions.ParseRawActions(config.Config.ShowScratchpadActions) {
-				a := actions.HandleDynamicIDs(action, model.PossibleKeys{
+			for _, act := range action.ParseRawActions(config.Config.ShowScratchpadActions) {
+				a := action.HandleDynamicIDs(act, model.PossibleKeys{
 					ID:       window.ID,
 					WindowID: window.ID,
 				})
@@ -116,8 +116,8 @@ func showScratchpad() error {
 			}
 		}
 
-		for _, action := range actionList {
-			connection.PerformAction(action)
+		for _, act := range actionList {
+			connection.PerformAction(act)
 		}
 	}
 	return nil

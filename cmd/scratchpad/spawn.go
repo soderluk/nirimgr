@@ -5,9 +5,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/connection"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
@@ -60,12 +60,12 @@ func spawnOrFocus(arg string) {
 	if matchedWindow != nil {
 		slog.Debug("matched window", "window", matchedWindow.Title)
 		if matchedWindow.IsFocused {
-			connection.PerformAction(actions.FocusWindowPrevious{AName: actions.AName{Name: "FocusWindowPrevious"}})
+			connection.PerformAction(action.FocusWindowPrevious{AName: action.AName{Name: "FocusWindowPrevious"}})
 		} else {
-			connection.PerformAction(actions.FocusWindow{AName: actions.AName{Name: "FocusWindow"}, ID: matchedWindow.ID})
+			connection.PerformAction(action.FocusWindow{AName: action.AName{Name: "FocusWindow"}, ID: matchedWindow.ID})
 		}
 	} else {
 		slog.Debug("Didn't match any window, spawning command", "cmd", command)
-		connection.PerformAction(actions.Spawn{AName: actions.AName{Name: "Spawn"}, Command: command})
+		connection.PerformAction(action.Spawn{AName: action.AName{Name: "Spawn"}, Command: command})
 	}
 }

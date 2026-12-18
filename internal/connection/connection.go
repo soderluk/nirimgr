@@ -17,7 +17,7 @@ import (
 	"os"
 	"sync"
 
-	"github.com/soderluk/nirimgr/actions"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
@@ -92,12 +92,12 @@ func (s *NiriSocket) Close() {
 //
 // The action is one of the actions that niri can handle.
 // The supported actions are defined here: https://docs.rs/niri-ipc/latest/niri_ipc/enum.Action.html
-func PerformAction(action actions.Action) bool {
+func PerformAction(a action.Action) bool {
 	socket := Socket()
-	name := action.GetName()
+	name := a.GetName()
 
 	// Convert the action to a map.
-	actionData, err := structToMap(action)
+	actionData, err := structToMap(a)
 	if err != nil {
 		slog.Error("Could not convert action to map", "error", err.Error())
 		return false

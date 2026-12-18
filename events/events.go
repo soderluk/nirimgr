@@ -10,10 +10,10 @@ import (
 	"log/slog"
 
 	"github.com/expr-lang/expr"
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/connection"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
@@ -84,7 +84,7 @@ func Run() {
 							}
 							if evaluationResult {
 								possibleKeys := ev.GetPossibleKeys()
-								a = actions.HandleDynamicIDs(a, possibleKeys)
+								a = action.HandleDynamicIDs(a, possibleKeys)
 								connection.PerformAction(a)
 							} else {
 								slog.Debug(
@@ -193,7 +193,7 @@ func matchWindowAndPerformActions(window *model.Window, existingWindows map[uint
 					slog.Error("Error in EvaluateCondition", slog.Any("error", err))
 				}
 				if evaluationResult {
-					a = actions.HandleDynamicIDs(a, model.PossibleKeys{
+					a = action.HandleDynamicIDs(a, model.PossibleKeys{
 						ID:       window.ID,
 						WindowID: window.ID,
 					})
@@ -242,7 +242,7 @@ func matchWorkspaceAndPerformActions(workspace *model.Workspace, existingWorkspa
 					slog.Error("Error in EvaluateCondition", slog.Any("error", err))
 				}
 				if evaluationResult {
-					a = actions.HandleDynamicIDs(a, model.PossibleKeys{
+					a = action.HandleDynamicIDs(a, model.PossibleKeys{
 						ID:             workspace.ID,
 						ActiveWindowID: workspace.ActiveWindowID,
 						Reference: model.ReferenceKeys{
@@ -265,8 +265,8 @@ func matchWorkspaceAndPerformActions(workspace *model.Workspace, existingWorkspa
 }
 
 // ActionsFromRaw converts the raw actions from the config into a list of Action structs.
-func ActionsFromRaw(rawActions map[string]json.RawMessage) []actions.Action {
-	return actions.ParseRawActions(rawActions)
+func ActionsFromRaw(rawActions map[string]json.RawMessage) []action.Action {
+	return action.ParseRawActions(rawActions)
 }
 
 // FromRegistry returns the populated model from the EventRegistry by given name.

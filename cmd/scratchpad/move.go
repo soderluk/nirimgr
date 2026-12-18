@@ -1,9 +1,9 @@
 package scratchpad
 
 import (
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/connection"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/spf13/cobra"
 )
 
@@ -32,22 +32,22 @@ func moveToScratchpad() {
 	scratchpad, _ := getWorkspace(config.Config.ScratchpadWorkspace)
 	focusedWindow, _ := getFocusedWindow()
 
-	actionList := []actions.Action{
-		actions.MoveWindowToWorkspace{
-			AName:    actions.AName{Name: "MoveWindowToWorkspace"},
+	actionList := []action.Action{
+		action.MoveWindowToWorkspace{
+			AName:    action.AName{Name: "MoveWindowToWorkspace"},
 			WindowID: focusedWindow.ID,
-			Reference: actions.WorkspaceReferenceArg{
+			Reference: action.WorkspaceReferenceArg{
 				ID: scratchpad.ID,
 			},
 			Focus: false,
 		},
-		actions.MoveWindowToFloating{
-			AName: actions.AName{Name: "MoveWindowToFloating"},
+		action.MoveWindowToFloating{
+			AName: action.AName{Name: "MoveWindowToFloating"},
 			ID:    focusedWindow.ID,
 		},
 	}
 
-	for _, action := range actionList {
-		connection.PerformAction(action)
+	for _, act := range actionList {
+		connection.PerformAction(act)
 	}
 }

@@ -1,4 +1,4 @@
-package actions
+package action
 
 // ColumnDisplay sets the column display to either Normal (tiled) or Tabbed (tabs).
 type ColumnDisplay struct {

@@ -8,8 +8,8 @@ import (
 	"sort"
 
 	"github.com/olekukonko/tablewriter"
-	"github.com/soderluk/nirimgr/actions"
 	"github.com/soderluk/nirimgr/events"
+	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/spf13/cobra"
 )
 
@@ -48,14 +48,11 @@ func startTable() *tablewriter.Table {
 // listActions lists all the defined actions.
 func listActions() {
 	fmt.Println("nirimgr supports the following actions:")
-	actionsSorted := msort(actions.ActionRegistry)
-
 	table := startTable()
 
-	for _, name := range actionsSorted {
-		action := actions.ActionRegistry[name]
-		model := action()
-		fields := extractFields(model)
+	for _, name := range action.List() {
+		factory, _ := action.Get(name)
+		fields := extractFields(factory())
 		err := table.Append([]string{name, fmt.Sprintf("%+v", fields)})
 		if err != nil {
 			fmt.Printf("could not append %v to table, error: %v", name, err)

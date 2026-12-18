@@ -1,83 +1,37 @@
-// Package actions contains all the actions Niri currently supports.
-//
-// A thing to note: we need to add the model.AName embedded struct to all the actions:
-//
-//	model.AName{Name: "ActionName"}
-//	Example:
-//	type Quit struct{
-//		model.AName
-//		SkipConfirmation bool `json:"skip_confirmation"`
-//	}
-//
-// because we don't want to add the receiver functions for all 130+ actions.
-// Supporting just one GetName() function for the interface, gives us some leeway when
-// working with the actions.
-//
-// See: https://yalter.github.io/niri/niri_ipc/enum.Action.html# for more details.
-package actions
+package action
 
 import (
 	"encoding/json"
 	"log/slog"
-	"reflect"
-
-	"github.com/soderluk/nirimgr/internal/common"
-	"github.com/soderluk/nirimgr/internal/domain/model"
+	"sort"
 )
 
-// HandleDynamicIDs assigns the given possible keys to the action.
-//
-// These are IDs or references we need to dynamically assign to the action,
-// if they exist. For the reference, the ID takes precedence, then Index, and at
-// last the Name.
-// This is used for the matching of workspaces and windows. Since we only get to know
-// the necessary IDs during runtime, we want to be able to set them dynamically.
-func HandleDynamicIDs(a Action, possibleKeys model.PossibleKeys) Action {
-	value := reflect.ValueOf(a)
-	// nolint:govet
-	if value.Kind() == reflect.Pointer {
-		value = value.Elem()
-	}
+// If more actions are added in Niri, we must define them in the *_actions.go files, and add them to the registry.
 
-	// Set direct fields if present
-	if possibleKeys.ID != 0 {
-		common.SetUintField(value, "ID", possibleKeys.ID)
-	}
-	if possibleKeys.WindowID != 0 {
-		common.SetUintField(value, "WindowID", possibleKeys.WindowID)
-	}
-	if possibleKeys.ActiveWindowID != 0 {
-		common.SetUintField(value, "ActiveWindowID", possibleKeys.ActiveWindowID)
-	}
-	if possibleKeys.WorkspaceID != 0 {
-		common.SetUintField(value, "WorkspaceID", possibleKeys.WorkspaceID)
-	}
-	if possibleKeys.Index != 0 {
-		common.SetUintField(value, "Index", possibleKeys.Index)
-	}
-
-	// Handle Reference struct if present
-	referenceField := value.FieldByName("Reference")
-	if referenceField.IsValid() && referenceField.CanSet() && referenceField.Kind() == reflect.Struct {
-		if possibleKeys.Reference.ID != 0 {
-			common.SetUintField(referenceField, "ID", possibleKeys.Reference.ID)
-		} else if possibleKeys.Reference.Index != 0 {
-			common.SetUintField(referenceField, "Index", possibleKeys.Reference.Index)
-		} else if possibleKeys.Reference.Name != "" {
-			common.SetStringField(referenceField, "Name", possibleKeys.Reference.Name)
-		}
-	}
-	return a
+// Get returns the factory for the action with the given name, and whether it exists.
+func Get(name string) (func() Action, bool) {
+	factory, ok := registry[name]
+	return factory, ok
 }
 
-// FromRegistry returns the populated model from the ActionRegistry by given name.
+// List returns the names of all registered actions, sorted alphabetically.
+func List() []string {
+	names := make([]string, 0, len(registry))
+	for name := range registry {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+// FromRegistry returns the populated model from the registry by given name.
 func FromRegistry(name string, data []byte) Action {
-	model, ok := ActionRegistry[name]
+	factory, ok := Get(name)
 	if !ok {
 		slog.Error("Could not get action model for action", "name", name)
 		return nil
 	}
-	action := model()
+	action := factory()
 	if err := json.Unmarshal(data, action); err != nil {
 		slog.Error("Could not unmarshal action", "name", name, "error", err.Error())
 		return nil
@@ -99,11 +53,11 @@ func ParseRawActions(rawActions map[string]json.RawMessage) []Action {
 	return actionList
 }
 
-// ActionRegistry contains all the actions Niri currently sends.
+// registry contains all the actions Niri currently sends.
 //
 // The key needs to be the action name, and it should return the correct action model, and set
 // its AName embedded struct. If you know of a better way to handle this, please let me know.
-var ActionRegistry = map[string]func() Action{
+var registry = map[string]func() Action{
 	"CenterColumn":              func() Action { return &CenterColumn{AName: AName{Name: "CenterColumn"}} },
 	"CenterVisibleColumns":      func() Action { return &CenterVisibleColumns{AName: AName{Name: "CenterVisibleColumns"}} },
 	"CenterWindow":              func() Action { return &CenterWindow{AName: AName{Name: "CenterWindow"}} },

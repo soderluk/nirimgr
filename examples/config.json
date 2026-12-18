@@ -11,6 +11,11 @@
                     "name": "chat"
                 }
             ],
+            "exclude": [
+                {
+                    "name": "discord"
+                }
+            ],
             "actions": {
                 "FocusWorkspace": {
                     "when": "model.Name == 'chat'"
@@ -29,7 +34,9 @@
                 }
             ],
             "actions": {
-                "FocusWorkspace": {},
+                "FocusWorkspace": {
+                    "when": "model.Name == 'work'"
+                },
                 "MoveWorkspaceToMonitorRight": {}
             }
         },
@@ -39,6 +46,11 @@
                 {
                     "title": "Bitwarden",
                     "appId": "zen"
+                }
+            ],
+            "exclude": [
+                {
+                    "title": "Firefox"
                 }
             ],
             "actions": {

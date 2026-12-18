@@ -2,34 +2,44 @@ package niri
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
+	"io"
 	"log/slog"
 
-	"github.com/soderluk/nirimgr/internal/connection"
 	"github.com/soderluk/nirimgr/internal/domain/event"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // EventStream listens on the events in Niri event-stream.
 //
-// The function will use a goroutine to return the event model.
+// Connection errors and an error reply from niri are returned directly. After that,
+// events are sent on the channel until the stream ends, when the channel is closed.
+// Lines that cannot be parsed into an event are logged and skipped.
 // Inspiration from: https://github.com/probeldev/niri-float-sticky
 func (c *SocketClient) EventStream() (<-chan event.Event, error) {
-	stream := make(chan event.Event)
-	socket := connection.Socket()
+	conn, reader, _, err := c.open(model.EventStream)
+	if err != nil {
+		return nil, err
+	}
 
+	stream := make(chan event.Event)
 	go func() {
-		defer connection.PutSocket(socket)
-		defer socket.Close()
+		defer func() { _ = conn.Close() }()
 		defer close(stream)
 
-		for line := range socket.Recv() {
+		for {
+			line, err := readLine(reader)
+			if err != nil {
+				if !errors.Is(err, io.EOF) {
+					slog.Error("Could not read from event stream", "error", err.Error())
+				}
+				return
+			}
 			if len(line) < 2 {
 				continue
 			}
 
 			var raw map[string]json.RawMessage
-
 			if err := json.Unmarshal(line, &raw); err != nil {
 				slog.Error("Error decoding JSON", "error", err.Error())
 				continue
@@ -37,14 +47,11 @@ func (c *SocketClient) EventStream() (<-chan event.Event, error) {
 			_, ev, err := event.ParseEvent(raw)
 			if err != nil {
 				slog.Error("Could not parse event!", "event", raw, "error", err.Error())
+				continue
 			}
 			stream <- ev
 		}
 	}()
-
-	if err := socket.Send(fmt.Sprintf("\"%s\"", model.EventStream)); err != nil {
-		return nil, fmt.Errorf("error requesting event stream: %w", err)
-	}
 
 	return stream, nil
 }

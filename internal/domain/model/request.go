@@ -1,7 +1,5 @@
 package model
 
-import "encoding/json"
-
 // NiriRequest is the representation of a simple niri request.
 //
 // The request is sent to the socket as a string, e.g. "Windows" returns all the current windows.
@@ -39,8 +37,3 @@ const (
 	// OverviewState prints the overview state
 	OverviewState NiriRequest = "OverviewState"
 )
-
-// Response contains the response from the Niri Socket.
-type Response struct {
-	Ok map[string]json.RawMessage `json:"Ok"`
-}

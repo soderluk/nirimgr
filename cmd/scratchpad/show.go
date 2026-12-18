@@ -9,9 +9,9 @@ import (
 
 	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
-	"github.com/soderluk/nirimgr/internal/connection"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
+	"github.com/soderluk/nirimgr/internal/niri"
 	"github.com/spf13/cobra"
 )
 
@@ -21,7 +21,7 @@ var showCmd = &cobra.Command{
 	Long:         `Moves the last window from the scratchpad workspace to the currently active workspace. This requires niri to have a named workspace called "scratchpad" (configurable in the config.json). See README.md for more information.`,
 	SilenceUsage: true, // If there's an error during running the command, don't show usage.
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return showScratchpad()
+		return showScratchpad(niri.NewSocketClient())
 	},
 }
 
@@ -32,16 +32,16 @@ func init() {
 // showScratchpad moves the last window from the scratchpad workspace to the currently active workspace.
 //
 // This requires niri to have a named workspace called "scratchpad". See README.md for more information.
-func showScratchpad() error {
+func showScratchpad(client niri.Client) error {
 	// Show scratchpad:
 	// 1. get current workspace
 	// 2. list all windows in scratchpad workspace
 	// 3. take latest window and move it to the current workspace
 
-	scratchpad, _ := getWorkspace(config.Config.ScratchpadWorkspace)
-	focusedWorkspace, _ := getWorkspace("focused")
+	scratchpad, _ := getWorkspace(client, config.Config.ScratchpadWorkspace)
+	focusedWorkspace, _ := getWorkspace(client, "focused")
 
-	windows, err := connection.ListWindows()
+	windows, err := client.ListWindows()
 	if err != nil {
 		slog.Error("Could not unmarshal windows", "error", err.Error())
 		return errors.New("could not unmarshal windows")
@@ -117,7 +117,9 @@ func showScratchpad() error {
 		}
 
 		for _, act := range actionList {
-			connection.PerformAction(act)
+			if err := client.PerformAction(act); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

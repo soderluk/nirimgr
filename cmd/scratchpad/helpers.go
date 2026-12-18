@@ -5,15 +5,15 @@ import (
 	"fmt"
 
 	"github.com/soderluk/nirimgr/config"
-	"github.com/soderluk/nirimgr/internal/connection"
 	"github.com/soderluk/nirimgr/internal/domain/model"
+	"github.com/soderluk/nirimgr/internal/niri"
 )
 
 // getWorkspace returns a workspace.
 //
 // Given the wtype, we return either the named workspace, focused or active workspace.
-func getWorkspace(wtype string) (*model.Workspace, error) {
-	workspaces, err := connection.ListWorkspaces()
+func getWorkspace(client niri.Client, wtype string) (*model.Workspace, error) {
+	workspaces, err := client.ListWorkspaces()
 	if err != nil {
 		return nil, err
 	}
@@ -49,16 +49,14 @@ func getWorkspace(wtype string) (*model.Workspace, error) {
 }
 
 // getFocusedWindow returns the currently focused window.
-func getFocusedWindow() (*model.Window, error) {
-	response, err := connection.PerformRequest(model.FocusedWindow)
+func getFocusedWindow(client niri.Client) (*model.Window, error) {
+	data, err := client.Send(model.FocusedWindow)
 	if err != nil {
 		return nil, err
 	}
 
-	resp := <-response
-
 	var window *model.Window
-	if err := json.Unmarshal(resp.Ok["FocusedWindow"], &window); err != nil {
+	if err := json.Unmarshal(data, &window); err != nil {
 		return nil, err
 	}
 	return window, nil

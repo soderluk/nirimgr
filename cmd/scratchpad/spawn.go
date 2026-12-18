@@ -6,9 +6,9 @@ import (
 	"strings"
 
 	"github.com/soderluk/nirimgr/config"
-	"github.com/soderluk/nirimgr/internal/connection"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
+	"github.com/soderluk/nirimgr/internal/niri"
 	"github.com/spf13/cobra"
 )
 
@@ -18,7 +18,7 @@ var spawnCmd = &cobra.Command{
 	Long:  `Spawns the specified app or focuses it if it's already running. Requires configuration for the commands and app IDs.`,
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		spawnOrFocus(args[0])
+		spawnOrFocus(niri.NewSocketClient(), args[0])
 	},
 }
 
@@ -30,8 +30,8 @@ func init() {
 //
 // This is heavily inspired by the discussion over here: https://github.com/YaLTeR/niri/discussions/329#discussioncomment-13378697
 // I adapted the functionality to be supported in nirimgr. The commands and app id's are configurable in the config.json.
-func spawnOrFocus(arg string) {
-	windows, err := connection.ListWindows()
+func spawnOrFocus(client niri.Client, arg string) {
+	windows, err := client.ListWindows()
 	if err != nil {
 		slog.Error("Could not list windows", "error", err.Error())
 		os.Exit(1)
@@ -57,15 +57,20 @@ func spawnOrFocus(arg string) {
 			}
 		}
 	}
+	var act action.Action
 	if matchedWindow != nil {
 		slog.Debug("matched window", "window", matchedWindow.Title)
 		if matchedWindow.IsFocused {
-			connection.PerformAction(action.FocusWindowPrevious{AName: action.AName{Name: "FocusWindowPrevious"}})
+			act = action.FocusWindowPrevious{AName: action.AName{Name: "FocusWindowPrevious"}}
 		} else {
-			connection.PerformAction(action.FocusWindow{AName: action.AName{Name: "FocusWindow"}, ID: matchedWindow.ID})
+			act = action.FocusWindow{AName: action.AName{Name: "FocusWindow"}, ID: matchedWindow.ID}
 		}
 	} else {
 		slog.Debug("Didn't match any window, spawning command", "cmd", command)
-		connection.PerformAction(action.Spawn{AName: action.AName{Name: "Spawn"}, Command: command})
+		act = action.Spawn{AName: action.AName{Name: "Spawn"}, Command: command}
+	}
+	if err := client.PerformAction(act); err != nil {
+		slog.Error("Could not perform action", "action", act.GetName(), "error", err.Error())
+		os.Exit(1)
 	}
 }

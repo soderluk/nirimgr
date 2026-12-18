@@ -16,10 +16,15 @@ type fakeClient struct {
 	performed []action.Action
 }
 
-func (f *fakeClient) PerformAction(a action.Action) bool {
+func (f *fakeClient) PerformAction(a action.Action) error {
 	f.performed = append(f.performed, a)
-	return true
+	return nil
 }
+
+func (f *fakeClient) Send(model.NiriRequest) ([]byte, error)      { return nil, nil }
+func (f *fakeClient) ListWindows() ([]*model.Window, error)       { return nil, nil }
+func (f *fakeClient) ListWorkspaces() ([]*model.Workspace, error) { return nil, nil }
+func (f *fakeClient) ListOutputs() ([]*model.Output, error)       { return nil, nil }
 
 func (f *fakeClient) EventStream() (<-chan event.Event, error) {
 	ch := make(chan event.Event, len(f.events))

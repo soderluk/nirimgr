@@ -96,7 +96,9 @@ func (s *Service) Run() {
 							if evaluationResult {
 								possibleKeys := ev.GetPossibleKeys()
 								a = action.HandleDynamicIDs(a, possibleKeys)
-								s.client.PerformAction(a)
+								if err := s.client.PerformAction(a); err != nil {
+									slog.Error("Could not perform action", "action", a.GetName(), "error", err.Error())
+								}
 							} else {
 								slog.Debug(
 									"Not performing action",
@@ -154,7 +156,9 @@ func (s *Service) matchWindowAndPerformActions(window *model.Window, existingWin
 						ID:       window.ID,
 						WindowID: window.ID,
 					})
-					s.client.PerformAction(a)
+					if err := s.client.PerformAction(a); err != nil {
+						slog.Error("Could not perform action", "action", a.GetName(), "error", err.Error())
+					}
 				} else {
 					slog.Debug("Not doing action", slog.String("name", actionName), slog.Bool("EvaluateCondition", evaluationResult))
 				}
@@ -208,7 +212,9 @@ func (s *Service) matchWorkspaceAndPerformActions(workspace *model.Workspace, ex
 							Name:  workspace.Name,
 						},
 					})
-					s.client.PerformAction(a)
+					if err := s.client.PerformAction(a); err != nil {
+						slog.Error("Could not perform action", "action", a.GetName(), "error", err.Error())
+					}
 				} else {
 					slog.Debug(
 						"Not performing action",

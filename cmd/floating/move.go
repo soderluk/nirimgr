@@ -6,9 +6,9 @@ import (
 	"strconv"
 
 	"github.com/soderluk/nirimgr/internal/common"
-	"github.com/soderluk/nirimgr/internal/connection"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
+	"github.com/soderluk/nirimgr/internal/niri"
 	"github.com/spf13/cobra"
 )
 
@@ -28,7 +28,8 @@ var moveCmd = &cobra.Command{
 			border, _ = strconv.ParseFloat(args[1], 64)
 		}
 
-		windows, err := connection.ListWindows()
+		client := niri.NewSocketClient()
+		windows, err := client.ListWindows()
 		if err != nil {
 			return errors.New("could not get windows")
 		}
@@ -39,7 +40,7 @@ var moveCmd = &cobra.Command{
 			return errors.New("no active floating window")
 		}
 
-		workspaces, err := connection.ListWorkspaces()
+		workspaces, err := client.ListWorkspaces()
 		if err != nil {
 			return errors.New("could not get workspaces")
 		}
@@ -51,7 +52,7 @@ var moveCmd = &cobra.Command{
 			return errors.New("could not get focused workspace")
 		}
 		outputName := workspace.Output
-		outputs, err := connection.ListOutputs()
+		outputs, err := client.ListOutputs()
 		if err != nil {
 			return errors.New("could not get outputs")
 		}
@@ -105,8 +106,7 @@ var moveCmd = &cobra.Command{
 		}
 		act := action.FromRegistry("MoveFloatingWindow", jsonData)
 		act = action.HandleDynamicIDs(act, model.PossibleKeys{ID: window.ID})
-		connection.PerformAction(act)
-		return nil
+		return client.PerformAction(act)
 	},
 }
 

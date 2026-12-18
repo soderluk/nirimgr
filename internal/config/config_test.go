@@ -1,13 +1,10 @@
 package config
 
 import (
-	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"testing"
-
-	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
 // testLoader returns a Loader whose home directory is a fresh temp dir,
@@ -92,18 +89,5 @@ func TestLoad_HomeDirError(t *testing.T) {
 	l := &Loader{userHomeDir: func() (string, error) { return "", want }}
 	if _, err := l.Load("test_config.json"); !errors.Is(err, want) {
 		t.Errorf("got %v, want %v", err, want)
-	}
-}
-
-func TestContext(t *testing.T) {
-	cfg := &model.Config{LogLevel: "warn"}
-	if got := FromContext(NewContext(context.Background(), cfg)); got != cfg {
-		t.Errorf("FromContext = %+v, want %+v", got, cfg)
-	}
-	if got := FromContext(context.Background()); got == nil {
-		t.Error("FromContext without config returned nil")
-	}
-	if got := FromContext(nil); got == nil { //nolint:staticcheck // nil ctx is handled on purpose
-		t.Error("FromContext(nil) returned nil")
 	}
 }

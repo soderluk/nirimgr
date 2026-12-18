@@ -36,10 +36,9 @@ package main
 
 import (
 	"log/slog"
+	"os"
 
-	"github.com/soderluk/nirimgr/cmd"
-	_ "github.com/soderluk/nirimgr/cmd/floating"   // Register floating window subcommands
-	_ "github.com/soderluk/nirimgr/cmd/scratchpad" // Register scratch subcommands
+	"github.com/soderluk/nirimgr/internal/cli"
 	"github.com/soderluk/nirimgr/internal/config"
 	"github.com/soderluk/nirimgr/internal/logging"
 )
@@ -58,5 +57,7 @@ func main() {
 			slog.Error("Could not close log file", "error", err.Error())
 		}
 	}()
-	cmd.Execute(cfg)
+	if err := cli.Execute(cfg); err != nil {
+		os.Exit(1)
+	}
 }

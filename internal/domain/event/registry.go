@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
-
-	"github.com/soderluk/nirimgr/internal/common"
 )
 
 // Get returns the factory for the event with the given name.
@@ -49,7 +47,7 @@ func ParseEvent(raw map[string]json.RawMessage) (string, Event, error) {
 		if ev == nil {
 			continue
 		}
-		slog.Debug("Parsed event into", "model", common.Repr(ev))
+		slog.Debug("Parsed event into", "model", Repr(ev))
 		return name, ev, nil
 	}
 	return "", nil, fmt.Errorf("no event found")

@@ -40,8 +40,8 @@ import (
 	"github.com/soderluk/nirimgr/cmd"
 	_ "github.com/soderluk/nirimgr/cmd/floating"   // Register floating window subcommands
 	_ "github.com/soderluk/nirimgr/cmd/scratchpad" // Register scratch subcommands
-	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/config"
+	"github.com/soderluk/nirimgr/internal/logging"
 )
 
 func main() {
@@ -49,7 +49,7 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	f, err := common.SetupLogger(cfg.LogLevel)
+	f, err := logging.SetupLogger(cfg.LogLevel)
 	if err != nil {
 		panic(err.Error())
 	}

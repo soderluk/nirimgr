@@ -5,7 +5,6 @@ import (
 	"errors"
 	"strconv"
 
-	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/soderluk/nirimgr/internal/niri"
@@ -33,7 +32,7 @@ var moveCmd = &cobra.Command{
 		if err != nil {
 			return errors.New("could not get windows")
 		}
-		window, err := common.FilterWindowsChain(windows, func(w *model.Window) bool {
+		window, err := model.FilterWindowsChain(windows, func(w *model.Window) bool {
 			return w.IsFocused && w.IsFloating
 		}).First()
 		if err != nil {
@@ -45,7 +44,7 @@ var moveCmd = &cobra.Command{
 			return errors.New("could not get workspaces")
 		}
 
-		workspace, err := common.FilterWorkspacesChain(workspaces, func(w *model.Workspace) bool {
+		workspace, err := model.FilterWorkspacesChain(workspaces, func(w *model.Workspace) bool {
 			return w.IsFocused
 		}).First()
 		if err != nil {
@@ -56,7 +55,7 @@ var moveCmd = &cobra.Command{
 		if err != nil {
 			return errors.New("could not get outputs")
 		}
-		output, err := common.FilterOutputsChain(outputs, func(o *model.Output) bool {
+		output, err := model.FilterOutputsChain(outputs, func(o *model.Output) bool {
 			return o.Name == outputName
 		}).First()
 		if err != nil {

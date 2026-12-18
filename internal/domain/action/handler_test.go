@@ -3,6 +3,7 @@ package action
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"testing"
 
 	"github.com/soderluk/nirimgr/internal/domain/model"
@@ -73,4 +74,39 @@ func TestHandleDynamicIDs(t *testing.T) {
 		assert.Equal(t, test.expected.ReferenceIndex, dummy.Reference.Index, fmt.Sprintf("%d: Reference.Index", i))
 		assert.Equal(t, test.expected.ReferenceName, dummy.Reference.Name, fmt.Sprintf("%d: Reference.Name", i))
 	}
+}
+
+func TestSetUintField(t *testing.T) {
+	type target struct {
+		U8  uint8
+		U64 uint64
+		I64 int64
+		Str string
+	}
+	tg := target{U64: 7}
+	v := reflect.ValueOf(&tg).Elem()
+
+	setUintField(v, "U8", uint8(3))
+	setUintField(v, "U64", uint64(9)) // already set, must not be overridden
+	setUintField(v, "I64", int64(-2))
+	setUintField(v, "Str", uint64(1)) // wrong kind, ignored
+	setUintField(v, "Missing", uint64(1))
+
+	assert.Equal(t, target{U8: 3, U64: 7, I64: -2}, tg)
+}
+
+func TestSetStringField(t *testing.T) {
+	type target struct {
+		Name  string
+		Other string
+		N     uint64
+	}
+	tg := target{Other: "keep"}
+	v := reflect.ValueOf(&tg).Elem()
+
+	setStringField(v, "Name", "set")
+	setStringField(v, "Other", "override")
+	setStringField(v, "N", "wrong kind")
+
+	assert.Equal(t, target{Name: "set", Other: "keep"}, tg)
 }

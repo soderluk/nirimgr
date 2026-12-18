@@ -10,7 +10,6 @@ import (
 	"log/slog"
 
 	"github.com/expr-lang/expr"
-	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/event"
 	"github.com/soderluk/nirimgr/internal/domain/model"
@@ -49,20 +48,20 @@ func (s *Service) Run() {
 		// These events are specific for the matching logic of nirimgr.
 		switch ev := e.(type) {
 		case *event.WindowsChanged:
-			slog.Debug("Handling event", "name", common.Repr(ev))
+			slog.Debug("Handling event", "name", event.Repr(ev))
 			for _, win := range ev.Windows {
 				s.matchWindowAndPerformActions(win, existingWindows)
 				existingWindows[win.ID] = win
 			}
 		case *event.WindowOpenedOrChanged:
-			slog.Debug("Handling event", "name", common.Repr(ev))
+			slog.Debug("Handling event", "name", event.Repr(ev))
 			s.matchWindowAndPerformActions(ev.Window, existingWindows)
 			existingWindows[ev.Window.ID] = ev.Window
 		case *event.WindowClosed:
-			slog.Debug("Handling event", "name", common.Repr(ev))
+			slog.Debug("Handling event", "name", event.Repr(ev))
 			delete(existingWindows, ev.ID)
 		case *event.WorkspacesChanged:
-			slog.Debug("Handling event", "name", common.Repr(ev))
+			slog.Debug("Handling event", "name", event.Repr(ev))
 			// Remove workspaces that are no longer present
 			newWorkspaceIDs := make(map[uint64]struct{})
 			for _, workspace := range ev.Workspaces {

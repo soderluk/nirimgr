@@ -3,7 +3,11 @@
 // If more events are added in Niri, we must define them here, and add them to the registry.
 package event
 
-import "github.com/soderluk/nirimgr/internal/domain/model"
+import (
+	"reflect"
+
+	"github.com/soderluk/nirimgr/internal/domain/model"
+)
 
 // Event defines the "base" interface for all the events.
 //
@@ -29,4 +33,27 @@ func (e EName) GetPossibleKeys() model.PossibleKeys {
 	// This default implementation returns empty keys since EName itself has no useful fields
 	// Individual event types can override this method if they have specific fields to extract
 	return model.PossibleKeys{}
+}
+
+// Repr returns the name of the given model.
+//
+// This can be used to print out the model name.
+func Repr(model any) string {
+	if model == nil {
+		return ""
+	}
+
+	t := reflect.TypeOf(model)
+	// nolint:govet
+	if t.Kind() == reflect.Ptr {
+		t = t.Elem()
+	}
+
+	name := t.Name()
+
+	if name == "" {
+		name = t.String()
+	}
+
+	return name
 }

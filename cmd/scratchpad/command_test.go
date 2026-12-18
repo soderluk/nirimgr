@@ -1,39 +1,12 @@
-package common
+package scratchpad
 
 import (
-	"log/slog"
 	"os"
 	"os/exec"
 	"testing"
 
-	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/stretchr/testify/assert"
 )
-
-func TestRepr(t *testing.T) {
-	config := model.Config{}
-	r := Repr(config)
-	assert.Equal(t, "Config", r)
-	r = Repr(nil)
-	assert.Equal(t, "", r)
-	window := &model.Window{ID: 1}
-	r = Repr(window)
-	assert.Equal(t, "Window", r)
-}
-
-func TestLogLevel(t *testing.T) {
-	logLevels := map[string]slog.Level{
-		"DEBUG": slog.LevelDebug,
-		"INFO":  slog.LevelInfo,
-		"WARN":  slog.LevelWarn,
-		"ERROR": slog.LevelError,
-		"FOO":   slog.LevelDebug,
-	}
-	for logLevel, expected := range logLevels {
-		l := parseLogLevel(logLevel)
-		assert.Equal(t, expected, l)
-	}
-}
 
 func TestValidateCommand_ValidCommands(t *testing.T) {
 	validCommands := []string{
@@ -142,7 +115,7 @@ func TestRunCommand_Success(t *testing.T) {
 	// Mock execCommand
 	execCommand = mockExecCommand
 
-	output, err := RunCommand("echo hello")
+	output, err := runCommand("echo hello")
 	assert.NoError(t, err)
 	assert.Equal(t, []byte("mocked output"), output)
 }
@@ -164,7 +137,7 @@ func TestRunCommand_VerifyCommandArgs(t *testing.T) {
 		return mockExecCommand(command, args...)
 	}
 
-	_, _ = RunCommand("echo hello world")
+	_, _ = runCommand("echo hello world")
 
 	assert.Equal(t, "sh", capturedCommand, "should use sh to execute commands")
 	assert.Equal(t, []string{"-c", "echo hello world"}, capturedArgs, "should pass -c flag and the full command")

@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/soderluk/nirimgr/internal/common"
 	"github.com/soderluk/nirimgr/internal/config"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
@@ -74,7 +73,7 @@ func showScratchpad(client niri.Client, cfg *model.Config) error {
 			}
 			// Build the full command to run.
 			fullCommand := fmt.Sprintf("echo \"%s\" | %s %s | awk '{print $1}'", command, launcher, launcherOptions)
-			result, err := common.RunCommand(fullCommand)
+			result, err := runCommand(fullCommand)
 			if err != nil {
 				slog.Error("Error running command", slog.String("command", fullCommand), slog.Any("error", err.Error()))
 				return errors.New("could not run command")

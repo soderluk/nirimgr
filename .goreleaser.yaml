@@ -15,9 +15,9 @@ builds:
       - arm64
     ldflags:
       - -s -w
-      - -X github.com/soderluk/nirimgr/config.Version={{ .Tag }}
-      - -X github.com/soderluk/nirimgr/config.CommitSHA={{ .ShortCommit }}
-      - -X github.com/soderluk/nirimgr/config.BuildDate={{ .Date }}
+      - -X github.com/soderluk/nirimgr/internal/config.Version={{ .Tag }}
+      - -X github.com/soderluk/nirimgr/internal/config.CommitSHA={{ .ShortCommit }}
+      - -X github.com/soderluk/nirimgr/internal/config.BuildDate={{ .Date }}
 
 archives:
   - format: tar.gz

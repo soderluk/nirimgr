@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/soderluk/nirimgr/config"
+	"github.com/soderluk/nirimgr/internal/config"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/soderluk/nirimgr/internal/niri"
@@ -18,7 +18,7 @@ var spawnCmd = &cobra.Command{
 	Long:  `Spawns the specified app or focuses it if it's already running. Requires configuration for the commands and app IDs.`,
 	Args:  cobra.ExactArgs(1),
 	Run: func(cmd *cobra.Command, args []string) {
-		spawnOrFocus(niri.NewSocketClient(), args[0])
+		spawnOrFocus(niri.NewSocketClient(), config.FromContext(cmd.Context()), args[0])
 	},
 }
 
@@ -30,7 +30,7 @@ func init() {
 //
 // This is heavily inspired by the discussion over here: https://github.com/YaLTeR/niri/discussions/329#discussioncomment-13378697
 // I adapted the functionality to be supported in nirimgr. The commands and app id's are configurable in the config.json.
-func spawnOrFocus(client niri.Client, arg string) {
+func spawnOrFocus(client niri.Client, cfg *model.Config, arg string) {
 	windows, err := client.ListWindows()
 	if err != nil {
 		slog.Error("Could not list windows", "error", err.Error())
@@ -38,13 +38,13 @@ func spawnOrFocus(client niri.Client, arg string) {
 	}
 
 	var matchedWindow *model.Window
-	command, err := config.Config.SpawnOrFocus.Command(arg)
+	command, err := cfg.SpawnOrFocus.Command(arg)
 	if err != nil {
 		slog.Error("Could not get command", "error", err.Error())
 		os.Exit(1)
 	}
 	for _, window := range windows {
-		for _, rule := range config.Config.SpawnOrFocus.Rules {
+		for _, rule := range cfg.SpawnOrFocus.Rules {
 			if rule.WindowMatches(*window) {
 				slog.Debug("Trying window", "appId", window.AppID)
 				// If the app id doesn't contain the given argument, skip this window.

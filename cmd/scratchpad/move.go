@@ -3,8 +3,9 @@ package scratchpad
 import (
 	"log/slog"
 
-	"github.com/soderluk/nirimgr/config"
+	"github.com/soderluk/nirimgr/internal/config"
 	"github.com/soderluk/nirimgr/internal/domain/action"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/soderluk/nirimgr/internal/niri"
 	"github.com/spf13/cobra"
 )
@@ -14,7 +15,7 @@ var moveCmd = &cobra.Command{
 	Short: "Move the currently focused window to the scratchpad",
 	Long:  `Moves the currently focused window to the scratchpad workspace. This requires niri to have a named workspace called "scratchpad". See README.md for more information.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		moveToScratchpad(niri.NewSocketClient())
+		moveToScratchpad(niri.NewSocketClient(), config.FromContext(cmd.Context()))
 	},
 }
 
@@ -25,13 +26,13 @@ func init() {
 // moveToScratchpad moves the currently focused window to the scratchpad workspace.
 //
 // This requires niri to have a named workspace called "scratchpad". See README.md for more information.
-func moveToScratchpad(client niri.Client) {
+func moveToScratchpad(client niri.Client, cfg *model.Config) {
 	// Move to scratchpad:
 	// 1. get scratch workspace
 	// 2. get focused window
 	// 3. move window to floating
 	// 4. move floating window to scratchpad workspace, focus=false
-	scratchpad, _ := getWorkspace(client, config.Config.ScratchpadWorkspace)
+	scratchpad, _ := getWorkspace(client, cfg.ScratchpadWorkspace, cfg.ScratchpadWorkspace)
 	focusedWindow, _ := getFocusedWindow(client)
 
 	actionList := []action.Action{

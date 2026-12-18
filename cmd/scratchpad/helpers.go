@@ -4,15 +4,15 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/soderluk/nirimgr/internal/niri"
 )
 
 // getWorkspace returns a workspace.
 //
-// Given the wtype, we return either the named workspace, focused or active workspace.
-func getWorkspace(client niri.Client, wtype string) (*model.Workspace, error) {
+// Given the wtype, we return either the named scratchpad workspace, focused or active workspace.
+// scratchpadWorkspace is the configured scratchpad workspace name.
+func getWorkspace(client niri.Client, scratchpadWorkspace, wtype string) (*model.Workspace, error) {
 	workspaces, err := client.ListWorkspaces()
 	if err != nil {
 		return nil, err
@@ -23,7 +23,6 @@ func getWorkspace(client niri.Client, wtype string) (*model.Workspace, error) {
 		wtype = "scratchpad"
 	}
 	// If the scratchpad workspace is not configured, default to "scratchpad"
-	scratchpadWorkspace := config.Config.ScratchpadWorkspace
 	if scratchpadWorkspace == "" {
 		scratchpadWorkspace = "scratchpad"
 	}

@@ -25,11 +25,13 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"runtime/debug"
 
-	"github.com/soderluk/nirimgr/config"
+	"github.com/soderluk/nirimgr/internal/config"
+	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/spf13/cobra"
 )
 
@@ -49,35 +51,40 @@ var RootCmd = &cobra.Command{
 // Execute adds all child commands to the root command and sets flags appropriately.
 //
 // This is called by main.main(). It only needs to happen once to the RootCmd.
-func Execute() {
-	err := RootCmd.Execute()
+// The commands read cfg with config.FromContext(cmd.Context()).
+func Execute(cfg *model.Config) {
+	err := RootCmd.ExecuteContext(config.NewContext(context.Background(), cfg))
 	if err != nil {
 		os.Exit(1)
 	}
 }
 
 // getVersionInfo returns the version of the executable.
+//
+// It reads the build information set with -ldflags, falling back to the
+// Go build info for dev builds. The config package vars are only read.
 func getVersionInfo() string {
-	if config.Version == "dev" {
+	version, commitSHA, buildDate := config.Version, config.CommitSHA, config.BuildDate
+	if version == "dev" {
 		if info, ok := debug.ReadBuildInfo(); ok {
 			for _, setting := range info.Settings {
 				if setting.Key == "vcs.revision" {
-					config.CommitSHA = setting.Value[:8]
+					commitSHA = setting.Value[:min(8, len(setting.Value))]
 				}
 				if setting.Key == "vcs.time" {
-					config.BuildDate = setting.Value
+					buildDate = setting.Value
 				}
 			}
-			config.Version = info.Main.Version
-			if config.Version == "(devel)" {
-				return config.Version
+			version = info.Main.Version
+			if version == "(devel)" {
+				return version
 			}
 		}
 	}
 
-	if config.CommitSHA == "unknown" || config.BuildDate == "unknown" {
-		return config.Version
+	if commitSHA == "unknown" || buildDate == "unknown" {
+		return version
 	}
 
-	return fmt.Sprintf("%s (commit: %s, built at: %s)", config.Version, config.CommitSHA, config.BuildDate)
+	return fmt.Sprintf("%s (commit: %s, built at: %s)", version, commitSHA, buildDate)
 }

@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/common"
+	"github.com/soderluk/nirimgr/internal/config"
 	"github.com/soderluk/nirimgr/internal/domain/action"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 	"github.com/soderluk/nirimgr/internal/niri"
@@ -21,7 +21,7 @@ var showCmd = &cobra.Command{
 	Long:         `Moves the last window from the scratchpad workspace to the currently active workspace. This requires niri to have a named workspace called "scratchpad" (configurable in the config.json). See README.md for more information.`,
 	SilenceUsage: true, // If there's an error during running the command, don't show usage.
 	RunE: func(cmd *cobra.Command, args []string) error {
-		return showScratchpad(niri.NewSocketClient())
+		return showScratchpad(niri.NewSocketClient(), config.FromContext(cmd.Context()))
 	},
 }
 
@@ -32,14 +32,14 @@ func init() {
 // showScratchpad moves the last window from the scratchpad workspace to the currently active workspace.
 //
 // This requires niri to have a named workspace called "scratchpad". See README.md for more information.
-func showScratchpad(client niri.Client) error {
+func showScratchpad(client niri.Client, cfg *model.Config) error {
 	// Show scratchpad:
 	// 1. get current workspace
 	// 2. list all windows in scratchpad workspace
 	// 3. take latest window and move it to the current workspace
 
-	scratchpad, _ := getWorkspace(client, config.Config.ScratchpadWorkspace)
-	focusedWorkspace, _ := getWorkspace(client, "focused")
+	scratchpad, _ := getWorkspace(client, cfg.ScratchpadWorkspace, cfg.ScratchpadWorkspace)
+	focusedWorkspace, _ := getWorkspace(client, cfg.ScratchpadWorkspace, "focused")
 
 	windows, err := client.ListWindows()
 	if err != nil {
@@ -61,11 +61,11 @@ func showScratchpad(client niri.Client) error {
 			// Default to -d -w 50 (--dmenu --width 50).
 			launcherOptions := "-d -w 50"
 			// If the launcher and launcher options are configured, use those instead.
-			if config.Config.Launcher != "" {
-				launcher = config.Config.Launcher
+			if cfg.Launcher != "" {
+				launcher = cfg.Launcher
 			}
-			if config.Config.LauncherOptions != "" {
-				launcherOptions = config.Config.LauncherOptions
+			if cfg.LauncherOptions != "" {
+				launcherOptions = cfg.LauncherOptions
 			}
 			// Build the list of windows to pass to the launcher.
 			command := ""
@@ -106,8 +106,8 @@ func showScratchpad(client niri.Client) error {
 		}
 
 		// If we have actions, append them to the list.
-		if len(config.Config.ShowScratchpadActions) > 0 {
-			for _, act := range action.ParseRawActions(config.Config.ShowScratchpadActions) {
+		if len(cfg.ShowScratchpadActions) > 0 {
+			for _, act := range action.ParseRawActions(cfg.ShowScratchpadActions) {
 				a := action.HandleDynamicIDs(act, model.PossibleKeys{
 					ID:       window.ID,
 					WindowID: window.ID,

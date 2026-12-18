@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"reflect"
 
-	"github.com/soderluk/nirimgr/config"
 	"github.com/soderluk/nirimgr/internal/domain/model"
 )
 
@@ -38,20 +37,20 @@ func getLogFile() (*os.File, error) {
 
 // SetupLogger sets up the logging for the application.
 //
-// The log level can be defined as the string "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL"
-// in the configuration file. E.g. "LogLevel": "INFO".
+// The logLevel is the configured string "DEBUG", "INFO", "WARN", "ERROR", "CRITICAL",
+// e.g. "LogLevel": "INFO" in the configuration file.
 // Defaults to "DEBUG".
 // The logs are both printed on stderr and the log file in ~/.cache/nirimgr/log.json.
-func SetupLogger() (*os.File, error) {
+func SetupLogger(logLevel string) (*os.File, error) {
 	f, err := getLogFile()
 	if err != nil {
 		return nil, err
 	}
 
-	logLevel := parseLogLevel(config.Config.LogLevel)
+	level := parseLogLevel(logLevel)
 
-	stderrHandler := slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: logLevel})
-	fileHandler := slog.NewJSONHandler(f, &slog.HandlerOptions{Level: logLevel})
+	stderrHandler := slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{Level: level})
+	fileHandler := slog.NewJSONHandler(f, &slog.HandlerOptions{Level: level})
 	multiHandler := slog.NewMultiHandler(stderrHandler, fileHandler)
 
 	logger := slog.New(multiHandler)

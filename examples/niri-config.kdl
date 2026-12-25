@@ -1,27 +1,27 @@
 // Here are some example configurations for keybinds and others in the niri config.
 workspace scratchpad
-spawn-at-startup niri msg action focus-workspace-down
+spawn-at-startup-sh "niri msg action focus-workspace-down"
 binds {
     Mod+Shift+T {
-        spawn nirimgr scratch spawn-or-focus special-term
+        spawn-sh "nirimgr scratch spawn-or-focus special-term"
     }
     Mod+S {
-        spawn nirimgr scratch move
+        spawn-sh "nirimgr scratch move"
     }
     Mod+Shift+S {
-        spawn nirimgr scratch show
+        spawn-sh "nirimgr scratch show"
     }
     Mod+Return {
-        spawn nirimgr scratch spawn-or-focus special-files
+        spawn-sh "nirimgr scratch spawn-or-focus special-files"
     }
     Mod+Shift+B {
-        spawn nirimgr scratch spawn-or-focus special-btop
+        spawn-sh "nirimgr scratch spawn-or-focus special-btop"
     }
     Mod+Shift+M {
-        spawn nirimgr scratch spawn-or-focus deezer
+        spawn-sh "nirimgr scratch spawn-or-focus deezer"
     }
     Mod+Shift+C {
-        spawn nirimgr scratch spawn-or-focus Slack
+        spawn-sh "nirimgr scratch spawn-or-focus Slack"
     }
     Mod+Ctrl+H {
         spawn-sh "nirimgr floating move left || niri msg action move-column-left-or-to-monitor-left"
